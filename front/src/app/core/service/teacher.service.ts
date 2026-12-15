@@ -8,15 +8,17 @@ import { Teacher } from '../models/teacher.interface';
 })
 export class TeacherService {
 
-  private pathService = 'api/teacher';
+  private readonly pathService = '/api/teacher';
 
-  constructor(private httpClient: HttpClient) { }
+  constructor(private readonly httpClient: HttpClient) { }
 
   public all(): Observable<Teacher[]> {
     return this.httpClient.get<Teacher[]>(this.pathService);
   }
 
   public detail(id: string): Observable<Teacher> {
-    return this.httpClient.get<Teacher>(`${this.pathService}/${id}`);
+    return this.httpClient.get<Teacher>(
+      `${this.pathService}/${id}`
+    );
   }
 }
