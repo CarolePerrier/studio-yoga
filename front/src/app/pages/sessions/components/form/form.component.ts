@@ -8,7 +8,7 @@ import {
   Validators
 } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { Session } from '../../../../core/models/session.interface';
 import { SessionRequest } from '../../../../core/models/sessionRequest.interface';
@@ -19,7 +19,7 @@ import { MaterialModule } from '../../../../shared/material.module';
 
 @Component({
   selector: 'app-form',
-  imports: [CommonModule, MaterialModule],
+  imports: [CommonModule, MaterialModule, RouterLink],
   templateUrl: './form.component.html',
   styleUrls: ['./form.component.scss']
 })
@@ -142,14 +142,18 @@ export class FormComponent implements OnInit {
 
       teacher_id: this.fb.control<number | null>(
         session?.teacher_id ?? null,
-        [Validators.required]
+        [
+          Validators.required,
+          Validators.min(1)
+        ]
       ),
 
       description: this.fb.nonNullable.control(
         session?.description ?? '',
         [
           Validators.required,
-          Validators.maxLength(2500)
+          Validators.maxLength(2500),
+          Validators.pattern(/\S/)
         ]
       )
     });
