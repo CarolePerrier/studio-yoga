@@ -1,8 +1,9 @@
 {
   "name": "yoga-app",
   "version": "0.0.0",
-  "scripts": {
+    "scripts": {
     "start": "ng serve",
+    "build": "ng build",
     "test": "jest",
     "test:watch": "jest --watch",
     "lint": "ng lint",
