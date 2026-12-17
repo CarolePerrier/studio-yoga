@@ -71,12 +71,13 @@ public class AuthController {
                     .body(new MessageResponse("Error: Email is already taken!"));
         }
 
-        // Create new user's account
-        User user = new User(signUpRequest.getEmail(),
-                signUpRequest.getLastName(),
-                signUpRequest.getFirstName(),
-                passwordEncoder.encode(signUpRequest.getPassword()),
-                false);
+        User user = User.builder()
+                .email(signUpRequest.getEmail())
+                .lastName(signUpRequest.getLastName())
+                .firstName(signUpRequest.getFirstName())
+                .password(passwordEncoder.encode(signUpRequest.getPassword()))
+                .admin(false)
+                .build();
 
         userRepository.save(user);
 

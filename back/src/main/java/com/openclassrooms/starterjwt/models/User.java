@@ -63,9 +63,9 @@ public class User {
     @NonNull
     @Size(max = 120)
     @Column(nullable = false)
+    @ToString.Exclude
     private String password;
 
-    @NonNull
     private boolean admin;
 
     @CreatedDate
