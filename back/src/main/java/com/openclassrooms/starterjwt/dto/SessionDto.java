@@ -2,6 +2,7 @@ package com.openclassrooms.starterjwt.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SessionDto {
+
     private Long id;
 
     @NotBlank
@@ -25,9 +27,10 @@ public class SessionDto {
     private Date date;
 
     @NotNull
+    @Positive
     private Long teacher_id;
 
-    @NotNull
+    @NotBlank
     @Size(max = 2500)
     private String description;
 

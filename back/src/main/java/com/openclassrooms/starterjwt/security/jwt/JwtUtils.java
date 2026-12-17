@@ -1,59 +1,60 @@
 package com.openclassrooms.starterjwt.security.jwt;
 
 import com.openclassrooms.starterjwt.security.services.UserDetailsImpl;
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.SignatureException;
-import io.jsonwebtoken.UnsupportedJwtException;
-import lombok.extern.slf4j.Slf4j;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.SecretKey;
+import java.time.Instant;
 import java.util.Date;
 
-@Slf4j
 @Component
 public class JwtUtils {
-    @Value("${oc.app.jwtSecret}")
-    private String jwtSecret;
 
-    @Value("${oc.app.jwtExpirationMs}")
-    private int jwtExpirationMs;
+    private final SecretKey signingKey;
+    private final long jwtExpirationMs;
+    private final JwtParser jwtParser;
+
+    public JwtUtils(
+            @Value("${oc.app.jwtSecret}") String jwtSecret,
+            @Value("${oc.app.jwtExpirationMs}") long jwtExpirationMs) {
+
+        this.signingKey = Keys.hmacShaKeyFor(
+                Decoders.BASE64.decode(jwtSecret));
+
+        this.jwtExpirationMs = jwtExpirationMs;
+
+        this.jwtParser = Jwts.parser()
+                .verifyWith(this.signingKey)
+                .build();
+    }
 
     public String generateJwtToken(Authentication authentication) {
 
-        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+        UserDetailsImpl userPrincipal =
+                (UserDetailsImpl) authentication.getPrincipal();
+
+        Instant now = Instant.now();
 
         return Jwts.builder()
-                .setSubject((userPrincipal.getUsername()))
-                .setIssuedAt(new Date())
-                .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-                .signWith(SignatureAlgorithm.HS512, jwtSecret)
+                .subject(userPrincipal.getUsername())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(
+                        now.plusMillis(this.jwtExpirationMs)))
+                .signWith(this.signingKey, Jwts.SIG.HS512)
                 .compact();
     }
 
-    public String getUserNameFromJwtToken(String token) {
-        return Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(token).getBody().getSubject();
-    }
+    public String validateAndExtractUsername(String token) {
 
-    public boolean validateJwtToken(String authToken) {
-        try {
-            Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(authToken);
-            return true;
-        } catch (SignatureException e) {
-            log.error("Invalid JWT signature: {}", e.getMessage());
-        } catch (MalformedJwtException e) {
-            log.error("Invalid JWT token: {}", e.getMessage());
-        } catch (ExpiredJwtException e) {
-            log.error("JWT token is expired: {}", e.getMessage());
-        } catch (UnsupportedJwtException e) {
-            log.error("JWT token is unsupported: {}", e.getMessage());
-        } catch (IllegalArgumentException e) {
-            log.error("JWT claims string is empty: {}", e.getMessage());
-        }
-        return false;
+        return this.jwtParser
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
     }
 }

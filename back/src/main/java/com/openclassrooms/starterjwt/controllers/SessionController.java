@@ -3,9 +3,12 @@ package com.openclassrooms.starterjwt.controllers;
 import com.openclassrooms.starterjwt.dto.SessionDto;
 import com.openclassrooms.starterjwt.mapper.SessionMapper;
 import com.openclassrooms.starterjwt.models.Session;
+import com.openclassrooms.starterjwt.security.services.UserDetailsImpl;
 import com.openclassrooms.starterjwt.services.SessionService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/session")
@@ -31,20 +35,26 @@ public class SessionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SessionDto> findById(@PathVariable("id") Long id) {
+    public ResponseEntity<SessionDto> findById(
+            @PathVariable("id") Long id) {
+
         Session session = this.sessionService.getById(id);
+
         return ResponseEntity.ok(this.sessionMapper.toDto(session));
     }
 
     @GetMapping
     public ResponseEntity<List<SessionDto>> findAll() {
+
         List<Session> sessions = this.sessionService.findAll();
+
         return ResponseEntity.ok(this.sessionMapper.toDto(sessions));
     }
 
     @PostMapping
     public ResponseEntity<SessionDto> create(
             @Valid @RequestBody SessionDto sessionDto) {
+
         Session session = this.sessionService.create(
                 this.sessionMapper.toEntity(sessionDto));
 
@@ -55,6 +65,7 @@ public class SessionController {
     public ResponseEntity<SessionDto> update(
             @PathVariable("id") Long id,
             @Valid @RequestBody SessionDto sessionDto) {
+
         Session session = this.sessionService.update(
                 id, this.sessionMapper.toEntity(sessionDto));
 
@@ -62,24 +73,48 @@ public class SessionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> delete(
+            @PathVariable("id") Long id) {
+
         this.sessionService.delete(id);
+
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/participate/{userId}")
     public ResponseEntity<Void> participate(
             @PathVariable("id") Long id,
-            @PathVariable("userId") Long userId) {
+            @PathVariable("userId") Long userId,
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+
+        if (!isCurrentUser(userId, userDetails)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         this.sessionService.participate(id, userId);
+
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}/participate/{userId}")
     public ResponseEntity<Void> noLongerParticipate(
             @PathVariable("id") Long id,
-            @PathVariable("userId") Long userId) {
+            @PathVariable("userId") Long userId,
+            @AuthenticationPrincipal UserDetailsImpl userDetails) {
+
+        if (!isCurrentUser(userId, userDetails)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         this.sessionService.noLongerParticipate(id, userId);
+
         return ResponseEntity.ok().build();
+    }
+
+    private boolean isCurrentUser(Long userId,
+                                  UserDetailsImpl userDetails) {
+
+        return userDetails != null
+                && Objects.equals(userId, userDetails.getId());
     }
 }
