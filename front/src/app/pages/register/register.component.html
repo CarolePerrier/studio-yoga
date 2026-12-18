@@ -1,25 +1,49 @@
-<div class="register" fxLayout="row" fxLayoutAlign="center center">
+<div class="register">
     <mat-card>
-        <mat-card-header fxLayoutAlign="center center">
+        <mat-card-header>
             <mat-card-title>Register</mat-card-title>
         </mat-card-header>
+
         <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">
-            <mat-card-content fxLayout="column">
-                <mat-form-field fxFlex>
-                    <input matInput placeholder="First name" formControlName="firstName">
+            <mat-card-content>
+
+                <mat-form-field>
+                    <mat-label>First name</mat-label>
+
+                    <input matInput id="register-first-name" aria-label="First name" autocomplete="given-name"
+                        formControlName="firstName">
                 </mat-form-field>
-                <mat-form-field fxFlex>
-                    <input matInput placeholder="Last name" formControlName="lastName">
+
+                <mat-form-field>
+                    <mat-label>Last name</mat-label>
+
+                    <input matInput id="register-last-name" aria-label="Last name" autocomplete="family-name"
+                        formControlName="lastName">
                 </mat-form-field>
-                <mat-form-field fxFlex>
-                    <input matInput placeholder="Email" formControlName="email">
+
+                <mat-form-field>
+                    <mat-label>Email</mat-label>
+
+                    <input matInput id="register-email" aria-label="Email" type="email" autocomplete="email"
+                        formControlName="email">
                 </mat-form-field>
-                <mat-form-field fxFlex>
-                    <input matInput placeholder="Password" formControlName="password">
+
+                <mat-form-field>
+                    <mat-label>Password</mat-label>
+
+                    <input matInput id="register-password" aria-label="Password" type="password"
+                        autocomplete="new-password" formControlName="password">
                 </mat-form-field>
+
             </mat-card-content>
-            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">Submit</button>
-            <span *ngIf="onError" class="error ml2">An error occurred</span>
+
+            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+                Submit
+            </button>
+
+            @if (onError) {
+            <span class="error ml2" role="alert">An error occurred</span>
+            }
         </form>
     </mat-card>
 </div>

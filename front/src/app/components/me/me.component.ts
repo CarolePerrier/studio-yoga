@@ -1,16 +1,17 @@
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe, UpperCasePipe } from '@angular/common';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+
 import { User } from '../../core/models/user.interface';
 import { SessionService } from '../../core/service/session.service';
 import { UserService } from '../../core/service/user.service';
 import { MaterialModule } from '../../shared/material.module';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-me',
-  imports: [CommonModule, MaterialModule],
+  imports: [DatePipe, UpperCasePipe, MaterialModule],
   templateUrl: './me.component.html',
   styleUrls: ['./me.component.scss']
 })
@@ -24,7 +25,7 @@ export class MeComponent implements OnInit {
 
   public user: User | undefined;
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     const session = this.sessionService.sessionInformation;
 
     if (!session) {
@@ -34,7 +35,9 @@ export class MeComponent implements OnInit {
     this.userService
       .getById(session.id.toString())
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((user: User) => this.user = user);
+      .subscribe((user: User): void => {
+        this.user = user;
+      });
   }
 
   public back(): void {
@@ -51,9 +54,9 @@ export class MeComponent implements OnInit {
     this.userService
       .delete(session.id.toString())
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((): void => {
         this.matSnackBar.open(
-          'Your account has been deleted !',
+          'Your account has been deleted!',
           'Close',
           { duration: 3000 }
         );

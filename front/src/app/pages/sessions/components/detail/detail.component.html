@@ -2,8 +2,8 @@
   @if (session) {
     <mat-card>
       <mat-card-title>
-        <div fxLayout="row" fxLayoutAlign="space-between center">
-          <div fxLayout="row" fxLayoutAlign="start center">
+        <div class="detail-header">
+          <div class="detail-title">
             <button
               mat-icon-button
               aria-label="Go back"
@@ -48,7 +48,7 @@
 
       @if (teacher) {
         <mat-card-subtitle>
-          <div fxLayoutAlign="start center" class="ml3">
+          <div class="detail-info ml3">
             <mat-icon>people</mat-icon>
             <span class="ml1">
               {{ teacher.firstName }}
@@ -58,7 +58,7 @@
         </mat-card-subtitle>
       }
 
-      <div mat-card-image fxLayoutAlign="center center">
+      <div mat-card-image class="session-image">
         <img
           class="picture"
           src="assets/sessions.png"
@@ -66,18 +66,16 @@
       </div>
 
       <mat-card-content>
-        <div class="my2"
-             fxLayout="row"
-             fxLayoutAlign="space-between center">
+        <div class="session-info my2">
 
-          <div fxLayoutAlign="start center">
+          <div class="detail-info">
             <mat-icon>group</mat-icon>
             <span class="ml1">
               {{ session.users.length }} attendees
             </span>
           </div>
 
-          <div fxLayoutAlign="start center">
+          <div class="detail-info">
             <mat-icon>calendar_month</mat-icon>
             <span class="ml1">
               {{ session.date | date: 'longDate' }}
@@ -91,9 +89,7 @@
           <br>
         </div>
 
-        <div class="date my2"
-             fxLayout="row"
-             fxLayoutAlign="space-between center">
+        <div class="date session-dates my2">
 
           <div class="created">
             <i>Created at: </i>

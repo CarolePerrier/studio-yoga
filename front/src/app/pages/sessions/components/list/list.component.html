@@ -1,6 +1,6 @@
 <div class="list">
   <mat-card>
-    <mat-card-header fxLayout="row" fxLayoutAlign="space-between center">
+    <mat-card-header class="list-header">
       <mat-card-title class="m0">Sessions available</mat-card-title>
 
       @if (user?.admin) {
@@ -11,11 +11,11 @@
       }
     </mat-card-header>
 
-    <div class="items mt2" fxLayout="row wrap" fxLayout.lt-md="column">
+    <div class="items mt2">
 
       @if (sessions$ | async; as sessions) {
         @for (session of sessions; track session.id) {
-          <mat-card class="item" fxFlex>
+          <mat-card class="item">
             <mat-card-header>
               <mat-card-title>{{ session.name }}</mat-card-title>
               <mat-card-subtitle>
@@ -23,7 +23,7 @@
               </mat-card-subtitle>
             </mat-card-header>
 
-            <div mat-card-image fxLayoutAlign="center center">
+            <div mat-card-image class="session-image">
               <img
                 class="picture"
                 src="assets/sessions.png"

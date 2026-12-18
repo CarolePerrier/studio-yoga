@@ -1,0 +1,27 @@
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.account-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.account-dates {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  box-sizing: border-box;
+}

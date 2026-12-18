@@ -1,11 +1,41 @@
 .app {
-    .link {
-        cursor: pointer;
-        font-size: 16px;
-        text-decoration: none;
-    }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-    .link + .link {
-        margin-left: 10px;
-    }
+  .app-title {
+    font-weight: 500;
+  }
+
+  .navigation {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .link {
+    cursor: pointer;
+    font-size: 16px;
+    text-decoration: none;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  button.link {
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  .link:hover,
+  .link.active {
+    text-decoration: underline;
+  }
+
+  .link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
 }

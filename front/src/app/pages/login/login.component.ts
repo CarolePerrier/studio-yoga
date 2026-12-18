@@ -2,16 +2,16 @@ import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+
 import { SessionInformation } from '../../core/models/sessionInformation.interface';
 import { SessionService } from '../../core/service/session.service';
 import { LoginRequest } from '../../core/models/loginRequest.interface';
 import { AuthService } from '../../core/service/auth.service';
 import { MaterialModule } from '../../shared/material.module';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, MaterialModule],
+  imports: [MaterialModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
@@ -27,21 +27,21 @@ export class LoginComponent {
   public onError = false;
 
   public readonly form = this.fb.nonNullable.group({
-  email: [
-    '',
-    [
-      Validators.required,
-      Validators.email
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.email
+      ]
+    ],
+    password: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern(/\S/)
+      ]
     ]
-  ],
-  password: [
-    '',
-    [
-      Validators.required,
-      Validators.pattern(/\S/)
-    ]
-  ]
-});
+  });
 
   public submit(): void {
     if (this.form.invalid) {
