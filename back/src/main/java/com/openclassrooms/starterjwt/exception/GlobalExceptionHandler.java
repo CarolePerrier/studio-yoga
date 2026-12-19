@@ -1,5 +1,6 @@
 package com.openclassrooms.starterjwt.exception;
 
+import com.openclassrooms.starterjwt.payload.response.MessageResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -11,10 +12,15 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<Void> handleBadRequestException(
+    public ResponseEntity<MessageResponse> handleBadRequestException(
             BadRequestException exception) {
 
-        return ResponseEntity.badRequest().build();
+        if (exception.getMessage() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        return ResponseEntity.badRequest()
+                .body(new MessageResponse(exception.getMessage()));
     }
 
     @ExceptionHandler(NotFoundException.class)
