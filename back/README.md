@@ -1,135 +1,294 @@
-# Yoga App !
+# Studio Yoga — Backend Java / Spring Boot
 
-Backend de l'application Yoga App !.
+## Présentation du projet
 
+Studio Yoga est une application web full-stack de gestion et de réservation de séances de yoga, réalisée dans le cadre du projet 4 de la formation Lead Developer Java Angular d'OpenClassrooms : **Testez et améliorez une application full-stack**.
 
-## Configuration du back
+L'application permet :
 
-    - name: back
-    - port: 8080
+- L'inscription et l'authentification des utilisateurs.
+- La consultation des séances de yoga.
+- L'inscription et la désinscription aux séances.
+- La consultation et la suppression de son compte utilisateur.
+- La création, la modification et la suppression des séances par les administrateurs.
 
-## Pré-requis pour le bon fonctionnement du back :
+Ce dépôt reprend le starter code fourni par OpenClassrooms et intègre des améliorations relatives à la maintenabilité, à l'architecture, à la sécurité et à la qualité logicielle.
 
-    -> JDK 21
-    -> Docker
-    -> Docker Compose
-    -> Maven 3.9.3 (https://archive.apache.org/dist/maven/maven-3/3.9.3/binaries/) ou plus
+## Stack technique
 
-## Démarrage du back
-Pour démarrer le back, il :
-- démarrer Docker-Desktop sur votre poste de travail local.
-- lancer une console, se placer à la racine du projet et exécuter la commande Maven :
+| Technologie | Version |
+|---|---|
+| Java — JDK Eclipse Adoptium | 21.0.13 |
+| Spring Boot | 3.5.16 |
+| Spring Security | 6.5.x |
+| Spring Data JPA | 3.5.x |
+| Hibernate | 6.6.x |
+| JJWT | 0.13.0 |
+| MapStruct | 1.6.3 |
+| Maven | 3.9.16 |
+| MySQL | Image Docker mysql:latest |
+| Docker Desktop | 4.102.0 |
+| Docker Engine | 29.10.1 |
+| Docker Compose | 5.8.1 |
+| JaCoCo | 0.8.13 |
+| Testcontainers | 1.21.4 |
+
+Les versions exactes des dépendances Java sont définies ou gérées dans le fichier `pom.xml`.
+
+## Architecture de l'application
+
+L'application respecte une architecture en couches permettant de séparer les responsabilités :
+
+```text
+Frontend Angular
+       |
+       | HTTP / JSON / JWT
+       v
+Controllers
+       |
+       v
+Services
+       |
+       v
+Repositories
+       |
+       v
+MySQL
 ```
+
+Organisation des principaux packages Java :
+
+| Package | Responsabilité |
+|---|---|
+| controllers | Exposition des endpoints de l'API REST |
+| services | Traitements et règles métier |
+| repository | Accès aux données |
+| models | Entités JPA |
+| dto | Objets de transfert de données |
+| mapper | Conversion entre entités et DTO |
+| exception | Exceptions métier et gestion centralisée des erreurs |
+| payload | Objets de requête et de réponse |
+| security | Authentification, autorisation et gestion des JWT |
+
+## Prérequis
+
+- JDK 21.
+- Maven 3.9.3 ou supérieur.
+- Docker Desktop.
+- Docker Compose.
+- Git.
+- IntelliJ IDEA ou un autre environnement de développement Java.
+- Postman pour les tests de l'API REST.
+
+## Installation
+
+Cloner le dépôt GitHub :
+
+```bash
+git clone -b refactor/fullstack https://github.com/CarolePerrier/studio-yoga.git
+cd studio-yoga/back
+```
+
+## Configuration des variables d'environnement
+
+Créer un fichier `.env` à partir du fichier `.env.example`.
+
+Sous Windows PowerShell :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Renseigner les variables suivantes :
+
+| Variable | Description |
+|---|---|
+| TOKEN_SECRET | Clé secrète JWT encodée en Base64 |
+| DB_USER | Utilisateur MySQL |
+| DB_PASSWORD | Mot de passe MySQL |
+| DB_HOST | Hôte MySQL : localhost |
+| DB_PORT | Port MySQL : 3307 |
+| DB_NAME | Nom de la base de données : test |
+
+La clé JWT doit contenir au minimum 64 octets après décodage Base64 pour être compatible avec l'algorithme HS512.
+
+Exemple de génération d'une clé sous PowerShell :
+
+```powershell
+$bytes = New-Object byte[] 64
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+Reporter la clé générée dans la variable `TOKEN_SECRET` du fichier `.env`.
+
+Le fichier `.env` est exclu du versionnement Git afin de ne pas exposer les informations sensibles.
+
+Pour un démarrage depuis PowerShell, charger les variables dans l'environnement du processus :
+
+```powershell
+Get-Content .env | ForEach-Object {
+    if ($_ -match '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+        [Environment]::SetEnvironmentVariable(
+            $matches[1],
+            $matches[2],
+            'Process'
+        )
+    }
+}
+```
+
+Pour un démarrage depuis IntelliJ IDEA, configurer les mêmes variables dans la configuration d'exécution de l'application.
+
+## Configuration de la base de données
+
+La base de données MySQL est exécutée dans un conteneur Docker.
+
+| Paramètre | Valeur |
+|---|---|
+| Conteneur | back_mysql |
+| Hôte | localhost |
+| Port externe | 3307 |
+| Port interne | 3306 |
+| Base de données | test |
+| Volume persistant | db_data |
+
+Le port MySQL est exposé uniquement sur l'interface locale `127.0.0.1`.
+
+Le volume Docker permet de conserver les données entre les redémarrages du conteneur.
+
+Hibernate assure la création et la mise à jour du schéma de développement grâce à la configuration `ddl-auto: update`.
+
+## Démarrage du backend
+
+Démarrer Docker Desktop et vérifier que le moteur Docker est opérationnel :
+
+```bash
+docker version
+docker ps
+```
+
+Depuis le répertoire `back`, après avoir configuré les variables d'environnement, exécuter :
+
+```bash
 mvn spring-boot:run
 ```
-Cette commande va :
-- initialiser le container Docker qui contient la base de données
-- lancer l'application back et le connecter à la base de données précédemment créée
 
-Les traces logs devraient ressemblées à ceci :
-```
-  .   ____          _            __ _ _
- /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
-( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
- \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
-  '  |____| .__|_| |_|_| |_\__, | / / / /
- =========|_|==============|___/=/_/_/_/
+Spring Boot utilise son intégration Docker Compose pour démarrer la base de données MySQL.
 
- :: Spring Boot ::                (v3.5.5)
+Le backend est accessible à l'adresse :
 
-[back] [           main] c.o.s.SpringBootSecurityJwtApplication   : Starting SpringBootSecurityJwtApplication using Java 21.0.3 with PID 15152
-[back] [           main] c.o.s.SpringBootSecurityJwtApplication   : No active profile set, falling back to 1 default profile: "default"
-[back] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : Using Docker Compose file E:\dev\workspaces\missionOC\projet-p4\back\compose.yaml
-[back] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container back_mysql  Created
-[back] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container back_mysql  Starting
-[back] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container back_mysql  Started
-[back] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container back_mysql  Waiting
-[back] [utReader-stderr] o.s.boot.docker.compose.core.DockerCli   :  Container back_mysql  Healthy
-[back] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-[back] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 58 ms. Found 3 JPA repository interfaces.
-[back] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
-[back] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-[back] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.44]
-[back] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
-[back] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1360 ms
-[back] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-[back] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.26.Final
-[back] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-[back] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-[back] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-[back] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@16cb6f51
-[back] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-[back] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
-	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
-	Database driver: undefined/unknown
-	Database version: 9.1
-	Autocommit mode: undefined/unknown
-	Isolation level: undefined/unknown
-	Minimum pool size: undefined/unknown
-	Maximum pool size: undefined/unknown
-[back] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-[back] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-[back] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
-[back] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
-[back] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-[back] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
-[back] [           main] c.o.s.SpringBootSecurityJwtApplication   : Started SpringBootSecurityJwtApplication in 10.354 seconds (process running for 11.197)
+```text
+http://localhost:8080
 ```
 
-Sur Docker-Desktop, vous devriez voir apparaître un container MySQL qui correspond au projet.
+Le démarrage est confirmé par les messages suivants :
 
-![1-docker-desktop](pictures/1-docker-desktop.png)
+```text
+Tomcat started on port 8080
+Started SpringBootSecurityJwtApplication
+```
 
-Vous pouvez vous connecter à la base de données et vérifier que la table ```USERS``` a été créée.
-Pour cela, cliquez sur le lien `back_mysql` ce qui vous amènera sur la vue complète de la base de données.
-Dans l'onglet ```Exec```, il faut :
+L'application peut également être démarrée depuis IntelliJ IDEA en exécutant la classe `SpringBootSecurityJwtApplication`.
 
-1. se connecter à la base de données. Tapez la commande ci-dessous
+## Initialisation du compte administrateur
 
-    ```
-    mysql -u user_test -p
-    ```
-   L'invite de commande demandera le mot de passe. Il est : ```test_password```.
+Lors de la première installation, le script SQL suivant permet de créer le compte administrateur de démonstration :
 
+```text
+src/main/resources/sql/insert_user.sql
+```
 
-2. Se connecter au schéma de base de données `test`. Dans l'invite de commande, tapez la commande ci-dessous :
+Pour accéder à MySQL :
 
-    ```
-    use test;
-    ```
+```bash
+docker exec -it back_mysql mysql -u user_test -p
+```
 
-3. Copier le contenu du fichier `ressources/sql/insert_user.sql` et l'exécuter dans l'invite de commande :
+Saisir le mot de passe configuré dans `DB_PASSWORD`, puis sélectionner la base :
 
-    ```
-    INSERT INTO users(first_name, last_name, admin, email, password) VALUES ('Admin', 'Admin', true, 'yoga@studio.com', '$2a$10$.Hsa/ZjUVaHqi0tp9xieMeewrnZxrZ5pQRzddUXE/WjDu2ZThe6Iq');
-    ```
-   
-3. Vérifier le contenu de la table `users`.
+```sql
+USE test;
+```
 
-    ```
-    select * from users;
-    ```
-   Le résultat devrait afficher les données de l'utilisateur inséré précédemment.
-   
-   Ce script crée l'utilisateur admin par défaut :
+Exécuter le contenu du script `insert_user.sql` si le compte administrateur n'existe pas encore.
 
-   - login: yoga@studio.com
-   - password: test!1234
+Les identifiants de démonstration fournis dans le starter code sont réservés à un environnement local de développement. Ils doivent être remplacés pour tout autre environnement.
 
-La capture d'écran ci-dessous résume les étapes précédentes :
+## Principales améliorations — Exercice 1
 
-![2-docker-desktop-bdd](pictures/2-docker-desktop-bdd.png)
+### Architecture et maintenabilité
 
+- Respect du découpage Controller → Service → Repository.
+- Suppression des accès directs aux repositories depuis les controllers.
+- Déplacement des traitements métier dans les services.
+- Création d'un service dédié à l'authentification et à l'inscription.
+- Utilisation de l'injection de dépendances par constructeur.
+- Réduction de la duplication de code.
+- Amélioration de la séparation des responsabilités.
+- Application des principes SOLID.
 
-## Ressources
+### Gestion des exceptions
 
+- Centralisation de la gestion des exceptions avec `@RestControllerAdvice`.
+- Mise en place d'un `GlobalExceptionHandler`.
+- Suppression des blocs `try/catch` redondants dans les controllers.
+- Harmonisation des réponses HTTP.
+- Gestion des erreurs de validation, des paramètres invalides et des ressources inexistantes.
 
-### Collection Postman
+### Sécurité
 
-Importez la collection Postman
+- Externalisation des informations sensibles dans des variables d'environnement.
+- Authentification stateless par JWT.
+- Utilisation de BCrypt pour le hachage des mots de passe.
+- Gestion des rôles utilisateur et administrateur.
+- Protection des opérations réservées aux administrateurs.
+- Contrôle des droits d'accès aux comptes utilisateurs.
+- Contrôle des inscriptions et désinscriptions aux séances.
+- Suppression des JWT codés en dur dans les requêtes Postman.
 
-> postman/yoga.postman_collection.json
+### Persistance des données
 
-La documentation de Postman se trouve ici :
+- Amélioration de la gestion des transactions.
+- Suppression transactionnelle des comptes utilisateurs et de leurs participations.
+- Préservation des participants lors de la modification d'une séance.
+- Correction de la relation entre les enseignants et les séances.
+- Stabilisation du port MySQL.
+- Utilisation d'un volume Docker persistant.
 
-https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#importing-data-into-postman
+Pour une base existante issue du starter code, le script `sql/fix_teacher_session_relationship.sql` permet de corriger la relation entre les enseignants et les séances si nécessaire.
+
+### Dépendances
+
+- Mise à jour de Spring Boot dans la branche 3.5.
+- Mise à jour de JJWT, JaCoCo et Testcontainers.
+- Suppression des déclarations Maven redondantes.
+- Maintien de la compatibilité avec Java 21.
+
+## Compilation et vérifications
+
+Compiler le projet et exécuter le cycle Maven de test :
+
+```bash
+mvn clean test
+```
+
+Générer le package de l'application :
+
+```bash
+mvn clean package
+```
+
+À la clôture de l'exercice 1, la compilation Maven est réussie.
+
+La création et l'enrichissement des tests automatisés Java ainsi que la mesure de leur couverture sont prévus dans l'exercice 2.
+
+## Tests de l'API REST avec Postman
+
+La collection Postman est disponible dans :
+
+```text
+postman/yoga.postman_collection.json
+```
