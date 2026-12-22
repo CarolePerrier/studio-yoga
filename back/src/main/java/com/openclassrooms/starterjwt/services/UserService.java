@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class UserService {
 
     private final UserRepository userRepository;
@@ -19,12 +20,12 @@ public class UserService {
         this.sessionRepository = sessionRepository;
     }
 
+    @Transactional(readOnly = true)
     public User getById(Long id) {
         return this.userRepository.findById(id)
                 .orElseThrow(NotFoundException::new);
     }
 
-    @Transactional
     public void delete(Long id) {
         User user = this.getById(id);
 

@@ -1,6 +1,6 @@
 package com.openclassrooms.starterjwt.security.jwt;
 
-import com.openclassrooms.starterjwt.security.services.UserDetailsServiceImpl;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -26,11 +26,11 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtUtils jwtUtils;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final UserDetailsService userDetailsService;
 
     public AuthTokenFilter(
             JwtUtils jwtUtils,
-            UserDetailsServiceImpl userDetailsService) {
+            UserDetailsService userDetailsService) {
 
         this.jwtUtils = jwtUtils;
         this.userDetailsService = userDetailsService;

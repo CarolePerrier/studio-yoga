@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
-@Transactional(readOnly = true)
+@Transactional
 public class SessionService {
 
     private final SessionRepository sessionRepository;
@@ -26,7 +26,6 @@ public class SessionService {
         this.userRepository = userRepository;
     }
 
-    @Transactional
     public Session create(Session session) {
         session.setId(null);
         session.setUsers(new ArrayList<>());
@@ -34,23 +33,23 @@ public class SessionService {
         return this.sessionRepository.save(session);
     }
 
-    @Transactional
     public void delete(Long id) {
         Session session = this.getById(id);
 
         this.sessionRepository.delete(session);
     }
 
+    @Transactional(readOnly = true)
     public List<Session> findAll() {
         return this.sessionRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
     public Session getById(Long id) {
         return this.sessionRepository.findById(id)
                 .orElseThrow(NotFoundException::new);
     }
 
-    @Transactional
     public Session update(Long id, Session session) {
         Session existingSession = this.getById(id);
 
@@ -62,7 +61,6 @@ public class SessionService {
         return this.sessionRepository.save(existingSession);
     }
 
-    @Transactional
     public void participate(Long id, Long userId) {
         Session session = this.getById(id);
 
@@ -78,7 +76,6 @@ public class SessionService {
         this.sessionRepository.save(session);
     }
 
-    @Transactional
     public void noLongerParticipate(Long id, Long userId) {
         Session session = this.getById(id);
 

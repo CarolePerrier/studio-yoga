@@ -8,6 +8,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -17,16 +18,17 @@ import java.util.Objects;
 @Getter
 public class UserDetailsImpl implements UserDetails {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
-    private Long id;
-    private String username;
-    private String firstName;
-    private String lastName;
-    private Boolean admin;
+    private final Long id;
+    private final String username;
+    private final String firstName;
+    private final String lastName;
+    private final Boolean admin;
 
     @JsonIgnore
-    private String password;
+    private final String password;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -43,36 +45,15 @@ public class UserDetailsImpl implements UserDetails {
     }
 
     @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-
-    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
         }
 
-        if (o == null || getClass() != o.getClass()) {
+        if (!(o instanceof UserDetailsImpl user)
+                || getClass() != user.getClass()) {
             return false;
         }
-
-        UserDetailsImpl user = (UserDetailsImpl) o;
 
         return Objects.equals(this.id, user.id);
     }
