@@ -267,6 +267,27 @@ Pour une base existante issue du starter code, le script `sql/fix_teacher_sessio
 - Suppression des déclarations Maven redondantes.
 - Maintien de la compatibilité avec Java 21.
 
+### Améliorations complémentaires — v1.0.1
+
+À la suite de la session de mentorat, plusieurs améliorations complémentaires ont été apportées au backend :
+
+- Harmonisation des annotations `@Transactional` au niveau des classes de service, avec distinction explicite des opérations en lecture seule.
+- Renommage de `UserDetailsServiceImpl` en `DatabaseUserDetailsService` afin de clarifier sa responsabilité.
+- Application du principe d'inversion des dépendances (D de SOLID) dans les composants de sécurité.
+- Utilisation du pattern matching avec `instanceof`, compatible avec Java 21.
+- Renforcement de l'immutabilité des attributs de `UserDetailsImpl` avec le mot-clé `final`.
+- Utilisation de l'annotation `@Serial`.
+- Suppression des redéfinitions redondantes des méthodes par défaut de l'interface `UserDetails`.
+
+### Validation technique et fonctionnelle
+
+- Compilation Maven réussie avec Java 21.
+- Démarrage de l'application Spring Boot validé.
+- Utilisation du débogueur IntelliJ IDEA : points d'arrêt, inspection des variables, pile d'appels et exécution pas à pas.
+- Validation de 13 scénarios fonctionnels de non-régression avec Postman, couvrant notamment l'authentification, la gestion des comptes, la gestion des sessions et les participations.
+
+Les tests automatisés et la mesure de couverture du code seront développés dans le cadre de l'exercice 2.
+
 ## Compilation et vérifications
 
 Compiler le projet et exécuter le cycle Maven de test :
