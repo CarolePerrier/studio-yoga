@@ -1,0 +1,9 @@
+{
+  "token": "mock-admin-jwt-token",
+  "type": "Bearer",
+  "id": 1,
+  "username": "admin@example.com",
+  "firstName": "Test",
+  "lastName": "Admin",
+  "admin": true
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "name": "Morning Yoga",
+    "description": "Relaxing morning session",
+    "date": "2027-01-15",
+    "teacher_id": 1,
+    "users": []
+  },
+  {
+    "id": 2,
+    "name": "Evening Yoga",
+    "description": "Relaxing evening session",
+    "date": "2027-01-16",
+    "teacher_id": 2,
+    "users": [2]
+  }
+]
