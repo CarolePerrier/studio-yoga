@@ -1,8 +1,6 @@
 package com.openclassrooms.starterjwt.controllers;
 
 import com.openclassrooms.starterjwt.dto.TeacherDto;
-import com.openclassrooms.starterjwt.mapper.TeacherMapper;
-import com.openclassrooms.starterjwt.models.Teacher;
 import com.openclassrooms.starterjwt.services.TeacherService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,12 +14,9 @@ import java.util.List;
 @RequestMapping("/api/teacher")
 public class TeacherController {
 
-    private final TeacherMapper teacherMapper;
     private final TeacherService teacherService;
 
-    public TeacherController(TeacherService teacherService,
-                             TeacherMapper teacherMapper) {
-        this.teacherMapper = teacherMapper;
+    public TeacherController(TeacherService teacherService) {
         this.teacherService = teacherService;
     }
 
@@ -29,16 +24,16 @@ public class TeacherController {
     public ResponseEntity<TeacherDto> findById(
             @PathVariable("id") Long id) {
 
-        Teacher teacher = this.teacherService.findById(id);
-
-        return ResponseEntity.ok(this.teacherMapper.toDto(teacher));
+        return ResponseEntity.ok(
+                this.teacherService.getById(id)
+        );
     }
 
     @GetMapping
     public ResponseEntity<List<TeacherDto>> findAll() {
 
-        List<Teacher> teachers = this.teacherService.findAll();
-
-        return ResponseEntity.ok(this.teacherMapper.toDto(teachers));
+        return ResponseEntity.ok(
+                this.teacherService.findAll()
+        );
     }
 }
