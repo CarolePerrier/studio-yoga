@@ -4,6 +4,7 @@ describe('Login', () => {
 
   it('should log in successfully and redirect to the sessions page', () => {
 
+    // Arrange
     const credentials = {
       email: 'admin@example.com',
       password: 'TestPassword123!'
@@ -29,20 +30,10 @@ describe('Login', () => {
       body: []
     }).as('sessions');
 
-    cy.visit('/login');
+    // Act
+    cy.login(credentials.email, credentials.password);
 
-    cy.get('#login-email')
-      .should('be.visible')
-      .type(credentials.email);
-
-    cy.get('#login-password')
-      .should('be.visible')
-      .type(credentials.password, { log: false });
-
-    cy.get('button[type="submit"]')
-      .should('be.enabled')
-      .click();
-
+    // Assert
     cy.wait('@login').then(({ request, response }) => {
       expect(request.body).to.deep.equal(credentials);
       expect(response?.statusCode).to.equal(200);

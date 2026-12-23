@@ -107,7 +107,8 @@
         "serve-coverage": {
           "builder": "@angular-builders/custom-webpack:dev-server",
           "options": {
-            "buildTarget": "yoga:build:e2e"
+            "buildTarget": "yoga:build:e2e",
+            "proxyConfig": "proxy.conf.json"
           }
         },
         "extract-i18n": {
@@ -154,11 +155,6 @@
             "devServerTarget": "yoga:serve-coverage",
             "watch": true,
             "headless": false
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "yoga:serve-coverage:production"
-            }
           }
         },
         "e2e-ci": {
@@ -168,11 +164,6 @@
             "devServerTarget": "yoga:serve-coverage",
             "headless": true,
             "watch": false
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "yoga:serve-coverage:production"
-            }
           }
         }
       }
