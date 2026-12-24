@@ -1,95 +1,229 @@
 # Studio Yoga — Backend Java / Spring Boot
 
-## Présentation du projet
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-green)
+![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
+![JUnit](https://img.shields.io/badge/JUnit-5-green)
+![Mockito](https://img.shields.io/badge/Mockito-Unit_Testing-green)
+![Testcontainers](https://img.shields.io/badge/Testcontainers-1.21.4-blue)
+![JaCoCo](https://img.shields.io/badge/JaCoCo-99.66%25-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-373_passed-brightgreen)
 
-Studio Yoga est une application web full-stack de gestion et de réservation de séances de yoga, réalisée dans le cadre du projet 4 de la formation Lead Developer Java Angular d'OpenClassrooms : **Testez et améliorez une application full-stack**.
+[Retour à la documentation principale](../README.md)
 
-L'application permet :
+---
+
+## 1. Présentation du projet
+
+Studio Yoga est une application web full-stack de gestion et de
+réservation de séances de yoga, réalisée dans le cadre du projet 4
+de la formation Lead Developer Java Angular d'OpenClassrooms :
+
+**Testez et améliorez une application full-stack.**
+
+Le backend expose une API REST sécurisée permettant :
 
 - L'inscription et l'authentification des utilisateurs.
 - La consultation des séances de yoga.
+- La consultation des enseignants.
 - L'inscription et la désinscription aux séances.
 - La consultation et la suppression de son compte utilisateur.
-- La création, la modification et la suppression des séances par les administrateurs.
+- La création, la modification et la suppression des séances
+  par les administrateurs.
 
-Ce dépôt reprend le starter code fourni par OpenClassrooms et intègre des améliorations relatives à la maintenabilité, à l'architecture, à la sécurité et à la qualité logicielle.
+Le projet reprend le starter code fourni par OpenClassrooms et
+intègre des améliorations relatives à l'architecture, à la
+maintenabilité, à la sécurité et à la qualité logicielle.
 
-## Stack technique
+Une stratégie de tests unitaires et d'intégration a également
+été mise en place afin de vérifier les comportements applicatifs
+et de prévenir les régressions.
 
-| Technologie | Version |
-|---|---|
-| Java — JDK Eclipse Adoptium | 21.0.13 |
-| Spring Boot | 3.5.16 |
-| Spring Security | 6.5.x |
-| Spring Data JPA | 3.5.x |
-| Hibernate | 6.6.x |
-| JJWT | 0.13.0 |
-| MapStruct | 1.6.3 |
-| Maven | 3.9.16 |
-| MySQL | Image Docker mysql:latest |
-| Docker Desktop | 4.102.0 |
-| Docker Engine | 29.10.1 |
-| Docker Compose | 5.8.1 |
-| JaCoCo | 0.8.13 |
-| Testcontainers | 1.21.4 |
+---
 
-Les versions exactes des dépendances Java sont définies ou gérées dans le fichier `pom.xml`.
+## 2. Stack technique
 
-## Architecture de l'application
+| Technologie | Version | Rôle |
+|---|---|---|
+| Java — Eclipse Adoptium | 21.0.13 | Langage de développement |
+| Spring Boot | 3.5.16 | Framework applicatif |
+| Spring Security | 6.5.x | Authentification et autorisation |
+| Spring Data JPA | 3.5.x | Accès aux données |
+| Hibernate | 6.6.x | ORM |
+| JJWT | 0.13.0 | Gestion des JWT |
+| MapStruct | 1.6.3 | Conversion des données |
+| Lombok | 1.18.32 | Génération de code |
+| Maven | 3.9.16 | Build et dépendances |
+| MySQL | latest | Base de développement |
+| MySQL | 8.4 | Base de tests d'intégration |
+| Docker Desktop | 4.102.0 | Environnement Docker |
+| Docker Engine | 29.10.1 | Conteneurisation |
+| Docker Compose | 5.8.1 | Orchestration locale |
+| JUnit | 5 | Tests automatisés |
+| Mockito | Géré par Spring Boot | Simulation des dépendances |
+| MockMvc | Géré par Spring Boot | Tests des endpoints REST |
+| Testcontainers | 1.21.4 | Infrastructure de tests |
+| JaCoCo | 0.8.13 | Couverture du code |
 
-L'application respecte une architecture en couches permettant de séparer les responsabilités :
+Les versions exactes des dépendances Java sont définies
+ou gérées dans le fichier `pom.xml`.
+
+---
+
+## 3. Architecture applicative
+
+### 3.1 Architecture en couches
 
 ```text
 Frontend Angular
        |
        | HTTP / JSON / JWT
        v
+Spring Security
+       |
+       v
 Controllers
        |
        v
-Services
+Services <------> Mappers / DTO
        |
        v
 Repositories
        |
+       | Spring Data JPA / Hibernate
        v
 MySQL
 ```
 
-Organisation des principaux packages Java :
+L'architecture repose sur une séparation des responsabilités
+entre les différentes couches applicatives.
 
-| Package | Responsabilité |
+| Couche | Responsabilité |
 |---|---|
-| controllers | Exposition des endpoints de l'API REST |
-| services | Traitements et règles métier |
-| repository | Accès aux données |
-| models | Entités JPA |
-| dto | Objets de transfert de données |
-| mapper | Conversion entre entités et DTO |
-| exception | Exceptions métier et gestion centralisée des erreurs |
-| payload | Objets de requête et de réponse |
-| security | Authentification, autorisation et gestion des JWT |
+| Controller | Réception des requêtes HTTP et construction des réponses |
+| Service | Traitements métier, transactions et contrôles métier |
+| Mapper | Conversion entre entités et DTO |
+| Repository | Accès aux données |
+| Model | Représentation des entités persistées |
+| Security | Authentification et autorisation |
+| Exception | Gestion centralisée des erreurs |
 
-## Prérequis
+### 3.2 Organisation des packages
+
+```text
+src/main/java/com/openclassrooms/starterjwt/
+├── configuration/
+│   └── AppConfig.java
+├── controllers/
+│   ├── AuthController.java
+│   ├── SessionController.java
+│   ├── TeacherController.java
+│   └── UserController.java
+├── dto/
+│   ├── SessionDto.java
+│   ├── TeacherDto.java
+│   └── UserDto.java
+├── exception/
+│   ├── BadRequestException.java
+│   ├── GlobalExceptionHandler.java
+│   └── NotFoundException.java
+├── mapper/
+│   ├── EntityMapper.java
+│   ├── SessionMapper.java
+│   ├── TeacherMapper.java
+│   └── UserMapper.java
+├── models/
+│   ├── Session.java
+│   ├── Teacher.java
+│   └── User.java
+├── payload/
+│   ├── request/
+│   └── response/
+├── repository/
+│   ├── SessionRepository.java
+│   ├── TeacherRepository.java
+│   └── UserRepository.java
+├── security/
+│   ├── jwt/
+│   ├── services/
+│   └── WebSecurityConfig.java
+├── services/
+│   ├── AuthService.java
+│   ├── SessionService.java
+│   ├── TeacherService.java
+│   └── UserService.java
+└── SpringBootSecurityJwtApplication.java
+```
+
+### 3.3 Conversion des données
+
+Les DTO permettent de dissocier les données exposées par
+l'API REST des entités persistées en base de données.
+
+MapStruct assure la génération des implémentations des mappers
+à partir des interfaces de conversion.
+
+Les mappers sont utilisés dans les services afin de limiter
+les responsabilités des controllers à la gestion des échanges HTTP.
+
+```text
+Requête HTTP
+     |
+Controller
+     |
+Service
+     |
+     +--> Mapper : DTO vers entité
+     |
+     +--> Repository : persistance
+     |
+     +--> Mapper : entité vers DTO
+     |
+Controller
+     |
+Réponse HTTP
+```
+
+Cette organisation contribue à la séparation des responsabilités,
+à la maintenabilité et à la testabilité du code.
+
+---
+
+## 4. Prérequis
 
 - JDK 21.
 - Maven 3.9.3 ou supérieur.
-- Docker Desktop.
-- Docker Compose.
 - Git.
-- IntelliJ IDEA ou un autre environnement de développement Java.
-- Postman pour les tests de l'API REST.
+- Docker avec Docker Compose.
+- IntelliJ IDEA ou un autre IDE Java, facultatif.
+- Postman, facultatif pour les tests manuels de l'API.
 
-## Installation
+Vérifier les installations :
+
+```bash
+java -version
+mvn -version
+git --version
+docker --version
+docker compose version
+```
+
+---
+
+## 5. Installation
 
 Cloner le dépôt GitHub :
 
 ```bash
-git clone -b refactor/fullstack https://github.com/CarolePerrier/studio-yoga.git
-cd studio-yoga/back
+git clone https://github.com/CarolePerrier/studio-yoga.git
+cd studio-yoga
+git checkout feature/automated-tests
+cd back
 ```
 
-## Configuration des variables d'environnement
+---
+
+## 6. Configuration des variables d'environnement
 
 Créer un fichier `.env` à partir du fichier `.env.example`.
 
@@ -99,6 +233,12 @@ Sous Windows PowerShell :
 Copy-Item .env.example .env
 ```
 
+Sous Linux ou macOS :
+
+```bash
+cp .env.example .env
+```
+
 Renseigner les variables suivantes :
 
 | Variable | Description |
@@ -106,13 +246,29 @@ Renseigner les variables suivantes :
 | TOKEN_SECRET | Clé secrète JWT encodée en Base64 |
 | DB_USER | Utilisateur MySQL |
 | DB_PASSWORD | Mot de passe MySQL |
-| DB_HOST | Hôte MySQL : localhost |
-| DB_PORT | Port MySQL : 3307 |
-| DB_NAME | Nom de la base de données : test |
+| DB_HOST | Hôte MySQL |
+| DB_PORT | Port MySQL externe |
+| DB_NAME | Nom de la base de données |
 
-La clé JWT doit contenir au minimum 64 octets après décodage Base64 pour être compatible avec l'algorithme HS512.
+Exemple de configuration :
 
-Exemple de génération d'une clé sous PowerShell :
+```dotenv
+TOKEN_SECRET=CHANGE_ME
+DB_USER=user_test
+DB_PASSWORD=CHANGE_ME
+DB_HOST=localhost
+DB_PORT=3307
+DB_NAME=test
+```
+
+Remplacer les valeurs `CHANGE_ME` avant le démarrage.
+
+### 6.1 Génération de la clé JWT
+
+La clé JWT doit contenir au minimum 64 octets après décodage
+Base64 afin d'être compatible avec l'algorithme HS512.
+
+Sous PowerShell :
 
 ```powershell
 $bytes = New-Object byte[] 64
@@ -122,11 +278,18 @@ $rng.GetBytes($bytes)
 $rng.Dispose()
 ```
 
-Reporter la clé générée dans la variable `TOKEN_SECRET` du fichier `.env`.
+Sous Linux ou macOS, avec OpenSSL :
 
-Le fichier `.env` est exclu du versionnement Git afin de ne pas exposer les informations sensibles.
+```bash
+openssl rand -base64 64
+```
 
-Pour un démarrage depuis PowerShell, charger les variables dans l'environnement du processus :
+Reporter la clé générée dans la variable `TOKEN_SECRET`
+du fichier `.env`, sur une seule ligne.
+
+### 6.2 Chargement des variables d'environnement
+
+Pour un démarrage depuis PowerShell :
 
 ```powershell
 Get-Content .env | ForEach-Object {
@@ -140,45 +303,95 @@ Get-Content .env | ForEach-Object {
 }
 ```
 
-Pour un démarrage depuis IntelliJ IDEA, configurer les mêmes variables dans la configuration d'exécution de l'application.
+Pour un démarrage depuis IntelliJ IDEA, configurer les variables
+dans la configuration d'exécution de l'application si nécessaire.
 
-## Configuration de la base de données
+Le fichier `.env` est exclu du versionnement Git.
 
-La base de données MySQL est exécutée dans un conteneur Docker.
+Aucune clé JWT réelle ni aucun mot de passe de développement
+ne doit être publié dans le dépôt.
+
+---
+
+## 7. Configuration de MySQL
+
+La base de développement MySQL est exécutée dans un conteneur Docker.
+
+La configuration est définie dans le fichier `compose.yaml`.
 
 | Paramètre | Valeur |
 |---|---|
+| Image Docker | mysql:latest |
 | Conteneur | back_mysql |
 | Hôte | localhost |
 | Port externe | 3307 |
 | Port interne | 3306 |
 | Base de données | test |
+| Utilisateur | user_test |
 | Volume persistant | db_data |
 
-Le port MySQL est exposé uniquement sur l'interface locale `127.0.0.1`.
+Le port MySQL est exposé uniquement sur l'interface locale
+`127.0.0.1`.
 
-Le volume Docker permet de conserver les données entre les redémarrages du conteneur.
+Le volume Docker permet de conserver les données entre les
+redémarrages du conteneur.
 
-Hibernate assure la création et la mise à jour du schéma de développement grâce à la configuration `ddl-auto: update`.
+Hibernate assure la création et la mise à jour du schéma
+de développement avec la configuration :
 
-## Démarrage du backend
-
-Démarrer Docker Desktop et vérifier que le moteur Docker est opérationnel :
-
-```bash
-docker version
-docker ps
+```yaml
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
 ```
 
-Depuis le répertoire `back`, après avoir configuré les variables d'environnement, exécuter :
+### Démarrer MySQL
+
+Démarrer Docker Desktop ou le moteur Docker.
+
+Depuis le répertoire `back` :
+
+```bash
+docker compose up -d
+```
+
+Vérifier l'état du conteneur :
+
+```bash
+docker compose ps
+```
+
+### Arrêter MySQL
+
+```bash
+docker compose stop
+```
+
+Supprimer les conteneurs sans supprimer le volume persistant :
+
+```bash
+docker compose down
+```
+
+Attention : l'option `-v` de `docker compose down` entraîne
+la suppression des volumes associés et donc des données persistées.
+
+---
+
+## 8. Démarrage du backend
+
+Depuis le répertoire `back`, après configuration des variables
+d'environnement :
 
 ```bash
 mvn spring-boot:run
 ```
 
-Spring Boot utilise son intégration Docker Compose pour démarrer la base de données MySQL.
+Spring Boot dispose également d'une intégration Docker Compose
+permettant de gérer le démarrage de la base de développement.
 
-Le backend est accessible à l'adresse :
+L'API REST est accessible à l'adresse :
 
 ```text
 http://localhost:8080
@@ -191,44 +404,190 @@ Tomcat started on port 8080
 Started SpringBootSecurityJwtApplication
 ```
 
-L'application peut également être démarrée depuis IntelliJ IDEA en exécutant la classe `SpringBootSecurityJwtApplication`.
+L'application peut également être démarrée depuis IntelliJ IDEA
+en exécutant la classe :
 
-## Initialisation du compte administrateur
+```text
+SpringBootSecurityJwtApplication
+```
 
-Lors de la première installation, le script SQL suivant permet de créer le compte administrateur de démonstration :
+Pour utiliser l'application complète, démarrer également le
+frontend conformément au [README frontend](../front/README.md).
+
+---
+
+## 9. Initialisation des données
+
+### Compte administrateur
+
+Le script SQL suivant permet de créer le compte administrateur
+de démonstration fourni avec le projet :
 
 ```text
 src/main/resources/sql/insert_user.sql
 ```
 
-Pour accéder à MySQL :
+Après démarrage du backend et création du schéma Hibernate,
+accéder à MySQL :
 
 ```bash
 docker exec -it back_mysql mysql -u user_test -p
 ```
 
-Saisir le mot de passe configuré dans `DB_PASSWORD`, puis sélectionner la base :
+Saisir le mot de passe configuré dans `DB_PASSWORD`.
+
+Sélectionner la base :
 
 ```sql
 USE test;
 ```
 
-Exécuter le contenu du script `insert_user.sql` si le compte administrateur n'existe pas encore.
+Exécuter le contenu du script `insert_user.sql` si le compte
+administrateur n'existe pas encore.
 
-Les identifiants de démonstration fournis dans le starter code sont réservés à un environnement local de développement. Ils doivent être remplacés pour tout autre environnement.
+Les identifiants de démonstration sont réservés à un
+environnement local de développement.
 
-## Principales améliorations — Exercice 1
+Ils doivent être remplacés pour tout autre environnement.
+
+### Enseignants
+
+La création d'une séance nécessite un enseignant existant
+dans la base de données.
+
+Le script suivant permet d'initialiser les enseignants
+de démonstration :
+
+`src/main/resources/sql/insert_teachers.sql`
+
+Après création du schéma Hibernate, sélectionner la base
+de données et exécuter le contenu du script.
+
+Ce script doit être exécuté une seule fois lors de
+l'initialisation d'une base vierge afin d'éviter les doublons.
+
+---
+
+## 10. API REST
+
+### Authentification
+
+| Méthode | Endpoint | Accès |
+|---|---|---|
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
+
+### Utilisateurs
+
+| Méthode | Endpoint | Accès |
+|---|---|---|
+| GET | /api/user/{id} | Propriétaire du compte |
+| DELETE | /api/user/{id} | Propriétaire du compte |
+
+### Enseignants
+
+| Méthode | Endpoint | Accès |
+|---|---|---|
+| GET | /api/teacher | Utilisateur authentifié |
+| GET | /api/teacher/{id} | Utilisateur authentifié |
+
+### Séances
+
+| Méthode | Endpoint | Accès |
+|---|---|---|
+| GET | /api/session | Utilisateur authentifié |
+| GET | /api/session/{id} | Utilisateur authentifié |
+| POST | /api/session | Administrateur |
+| PUT | /api/session/{id} | Administrateur |
+| DELETE | /api/session/{id} | Administrateur |
+| POST | /api/session/{id}/participate/{userId} | Utilisateur concerné |
+| DELETE | /api/session/{id}/participate/{userId} | Utilisateur concerné |
+
+### Principaux codes HTTP
+
+| Code | Signification |
+|---|---|
+| 200 | Requête exécutée avec succès |
+| 400 | Requête invalide ou règle métier non respectée |
+| 401 | Authentification absente ou invalide |
+| 403 | Accès interdit |
+| 404 | Ressource inexistante |
+| 500 | Erreur interne inattendue |
+
+---
+
+## 11. Sécurité
+
+### Authentification JWT
+
+L'application utilise une authentification stateless basée
+sur les JSON Web Tokens.
+
+```text
+Utilisateur
+     |
+     | Identifiants
+     v
+POST /api/auth/login
+     |
+AuthenticationManager
+     |
+Validation des identifiants
+     |
+Génération du JWT
+     |
+Retour du token au frontend
+     |
+Requêtes authentifiées
+     |
+Authorization: Bearer <token>
+     |
+Validation du JWT
+     |
+Chargement de l'utilisateur
+     |
+Contrôle des autorisations
+```
+
+Les principaux composants de sécurité sont :
+
+| Composant | Responsabilité |
+|---|---|
+| WebSecurityConfig | Configuration de la sécurité HTTP |
+| AuthTokenFilter | Interception et authentification des requêtes JWT |
+| JwtUtils | Génération et validation des tokens |
+| DatabaseUserDetailsService | Chargement des utilisateurs |
+| UserDetailsImpl | Représentation de l'utilisateur authentifié |
+| AuthService | Authentification et inscription |
+
+### Mesures de sécurité
+
+- Hachage des mots de passe avec BCrypt.
+- Signature des JWT avec HS512.
+- Externalisation de la clé secrète.
+- Validation de la signature et de l'expiration des tokens.
+- Vérification de l'existence de l'utilisateur authentifié.
+- Gestion des rôles `ROLE_USER` et `ROLE_ADMIN`.
+- Protection des opérations administratives.
+- Contrôle de la propriété des comptes utilisateurs.
+- Contrôle de l'identité lors des participations aux séances.
+- Validation des données reçues par l'API.
+- Absence de journalisation volontaire des tokens JWT.
+
+---
+
+## 12. Principales améliorations — Exercice 1
 
 ### Architecture et maintenabilité
 
-- Respect du découpage Controller → Service → Repository.
+- Respect du découpage Controller / Service / Repository.
 - Suppression des accès directs aux repositories depuis les controllers.
 - Déplacement des traitements métier dans les services.
 - Création d'un service dédié à l'authentification et à l'inscription.
-- Utilisation de l'injection de dépendances par constructeur.
+- Injection de dépendances par constructeur.
 - Réduction de la duplication de code.
-- Amélioration de la séparation des responsabilités.
 - Application des principes SOLID.
+- Amélioration de la séparation des responsabilités.
 
 ### Gestion des exceptions
 
@@ -236,29 +595,20 @@ Les identifiants de démonstration fournis dans le starter code sont réservés 
 - Mise en place d'un `GlobalExceptionHandler`.
 - Suppression des blocs `try/catch` redondants dans les controllers.
 - Harmonisation des réponses HTTP.
-- Gestion des erreurs de validation, des paramètres invalides et des ressources inexistantes.
-
-### Sécurité
-
-- Externalisation des informations sensibles dans des variables d'environnement.
-- Authentification stateless par JWT.
-- Utilisation de BCrypt pour le hachage des mots de passe.
-- Gestion des rôles utilisateur et administrateur.
-- Protection des opérations réservées aux administrateurs.
-- Contrôle des droits d'accès aux comptes utilisateurs.
-- Contrôle des inscriptions et désinscriptions aux séances.
-- Suppression des JWT codés en dur dans les requêtes Postman.
+- Gestion des erreurs de validation et des ressources inexistantes.
 
 ### Persistance des données
 
 - Amélioration de la gestion des transactions.
-- Suppression transactionnelle des comptes utilisateurs et de leurs participations.
+- Suppression transactionnelle des comptes et de leurs participations.
 - Préservation des participants lors de la modification d'une séance.
 - Correction de la relation entre les enseignants et les séances.
 - Stabilisation du port MySQL.
 - Utilisation d'un volume Docker persistant.
 
-Pour une base existante issue du starter code, le script `sql/fix_teacher_session_relationship.sql` permet de corriger la relation entre les enseignants et les séances si nécessaire.
+Pour une base existante issue du starter code, le script
+`sql/fix_teacher_session_relationship.sql` permet de corriger
+la relation entre les enseignants et les séances si nécessaire.
 
 ### Dépendances
 
@@ -267,49 +617,588 @@ Pour une base existante issue du starter code, le script `sql/fix_teacher_sessio
 - Suppression des déclarations Maven redondantes.
 - Maintien de la compatibilité avec Java 21.
 
-### Améliorations complémentaires — v1.0.1
+### Améliorations complémentaires après mentorat
 
-À la suite de la session de mentorat, plusieurs améliorations complémentaires ont été apportées au backend :
-
-- Harmonisation des annotations `@Transactional` au niveau des classes de service, avec distinction explicite des opérations en lecture seule.
-- Renommage de `UserDetailsServiceImpl` en `DatabaseUserDetailsService` afin de clarifier sa responsabilité.
-- Application du principe d'inversion des dépendances (D de SOLID) dans les composants de sécurité.
-- Utilisation du pattern matching avec `instanceof`, compatible avec Java 21.
-- Renforcement de l'immutabilité des attributs de `UserDetailsImpl` avec le mot-clé `final`.
+- Harmonisation des annotations `@Transactional`.
+- Distinction des opérations en lecture seule.
+- Renommage de `UserDetailsServiceImpl` en `DatabaseUserDetailsService`.
+- Application du principe d'inversion des dépendances.
+- Utilisation du pattern matching avec `instanceof`.
+- Renforcement de l'immutabilité de `UserDetailsImpl`.
 - Utilisation de l'annotation `@Serial`.
-- Suppression des redéfinitions redondantes des méthodes par défaut de l'interface `UserDetails`.
+- Suppression des redéfinitions redondantes des méthodes par défaut.
+- Déplacement des conversions DTO / entités dans les services.
+- Renforcement de la séparation des responsabilités des controllers.
 
-### Validation technique et fonctionnelle
+### Validation fonctionnelle
 
 - Compilation Maven réussie avec Java 21.
-- Démarrage de l'application Spring Boot validé.
-- Utilisation du débogueur IntelliJ IDEA : points d'arrêt, inspection des variables, pile d'appels et exécution pas à pas.
-- Validation de 13 scénarios fonctionnels de non-régression avec Postman, couvrant notamment l'authentification, la gestion des comptes, la gestion des sessions et les participations.
+- Démarrage Spring Boot validé.
+- Utilisation du débogueur IntelliJ IDEA.
+- Validation de 13 scénarios fonctionnels de non-régression
+  avec Postman.
 
-Les tests automatisés et la mesure de couverture du code seront développés dans le cadre de l'exercice 2.
+---
 
-## Compilation et vérifications
+## 13. Stratégie de tests — Exercice 2
 
-Compiler le projet et exécuter le cycle Maven de test :
+La stratégie de tests backend repose sur plusieurs niveaux
+complémentaires :
+
+```text
+             +------------------------+
+             | Tests d'intégration    |
+             | Spring / Testcontainers|
+             +------------------------+
+           +----------------------------+
+           | Tests des endpoints REST   |
+           | MockMvc / Mockito          |
+           +----------------------------+
+         +--------------------------------+
+         | Tests unitaires                |
+         | JUnit / Mockito                |
+         +--------------------------------+
+```
+
+Les tests couvrent les comportements nominaux, les cas limites,
+les erreurs métier, les erreurs de validation et les
+restrictions de sécurité.
+
+### 13.1 Organisation des tests
+
+```text
+src/test/
+├── java/com/openclassrooms/starterjwt/
+│   ├── configuration/
+│   ├── controllers/
+│   ├── exception/
+│   ├── integration/
+│   ├── mapper/
+│   ├── security/
+│   │   ├── jwt/
+│   │   └── services/
+│   └── services/
+└── resources/
+    └── application-test.yml
+```
+
+### 13.2 Tests unitaires
+
+Les tests unitaires vérifient les comportements des classes
+de manière isolée.
+
+JUnit 5 assure l'exécution des tests et les assertions.
+
+Mockito permet de simuler les dépendances, de contrôler
+leurs comportements et de vérifier leurs interactions.
+
+Les tests suivent notamment le principe AAA :
+
+```text
+Arrange : préparer les données et les dépendances.
+Act     : exécuter le comportement testé.
+Assert  : vérifier le résultat obtenu.
+```
+
+Les principaux comportements testés concernent :
+
+- L'authentification et l'inscription.
+- La gestion des utilisateurs.
+- La gestion des enseignants.
+- La création et la modification des séances.
+- La suppression des séances.
+- Les inscriptions et désinscriptions.
+- Les conversions entre entités et DTO.
+- La génération et la validation des JWT.
+- Les contrôles d'autorisation.
+- La gestion des exceptions.
+
+### 13.3 Tests des controllers
+
+MockMvc permet de simuler des requêtes HTTP sans nécessiter
+le démarrage d'un serveur web externe.
+
+Les tests vérifient notamment :
+
+- Les endpoints REST.
+- Les méthodes HTTP.
+- Les codes de statut.
+- La validation des données.
+- Les réponses JSON.
+- La transmission des paramètres aux services.
+- La gestion des erreurs.
+
+### 13.4 Tests d'intégration
+
+Les tests d'intégration fonctionnelle utilisent :
+
+- `@SpringBootTest`.
+- `@AutoConfigureMockMvc`.
+- `@ActiveProfiles("test")`.
+- `@DynamicPropertySource`.
+- Testcontainers.
+- Une véritable base MySQL.
+
+Contrairement aux tests isolés, ces tests sollicitent
+plusieurs couches réelles de l'application.
+
+```text
+MockMvc
+    |
+Spring Security
+    |
+Controllers
+    |
+Services / Mappers
+    |
+Repositories
+    |
+Hibernate / JPA
+    |
+MySQL Testcontainers
+```
+
+Ils permettent de vérifier la collaboration entre les composants,
+la persistance des données et les comportements métier dans
+un environnement proche de l'utilisation réelle.
+
+---
+
+## 14. Infrastructure de tests d'intégration
+
+### 14.1 Testcontainers
+
+Testcontainers démarre automatiquement une instance MySQL
+dédiée à l'exécution des tests d'intégration.
+
+| Paramètre | Valeur |
+|---|---|
+| Image Docker | mysql:8.4 |
+| Base de données | yoga_test |
+| Port externe | Attribué dynamiquement |
+| Profil Spring | test |
+| Cycle de vie | Temporaire |
+| Base de développement | Indépendante |
+
+Le conteneur MySQL est partagé entre les classes de tests
+d'intégration au sein d'une même exécution.
+
+La classe abstraite `AbstractIntegrationTest` centralise :
+
+- Le démarrage du conteneur MySQL.
+- La configuration dynamique de la datasource.
+- L'injection des composants Spring nécessaires.
+- Le nettoyage des données avant chaque test.
+- Les méthodes utilitaires de création des données de test.
+- L'authentification des utilisateurs de test.
+
+Les données sont réinitialisées entre les scénarios afin
+de limiter les dépendances entre les tests.
+
+### 14.2 Profil Spring de test
+
+La configuration dédiée est disponible dans :
+
+```text
+src/test/resources/application-test.yml
+```
+
+Elle permet notamment :
+
+- De désactiver l'intégration Docker Compose de développement.
+- D'utiliser les paramètres MySQL fournis par Testcontainers.
+- De créer et supprimer automatiquement le schéma de test.
+- De désactiver l'initialisation SQL automatique.
+- D'utiliser une clé JWT réservée aux tests.
+- D'adapter les niveaux de journalisation.
+
+La configuration `AppConfig` de développement est désactivée
+lorsque le profil `test` est actif.
+
+La base de développement et son fichier `.env` ne sont pas
+nécessaires pour exécuter les tests d'intégration.
+
+Attention : le profil `test` est destiné à être utilisé par
+l'infrastructure de tests. Il ne doit pas être utilisé pour
+démarrer manuellement l'application sur une base de développement.
+
+### 14.3 Suites de tests d'intégration
+
+| Classe | Périmètre |
+|---|---|
+| InfrastructureIntegrationTest | Contexte Spring, connexion MySQL et isolation |
+| AuthIntegrationTest | Inscription, authentification et sécurité |
+| TeacherIntegrationTest | Consultation des enseignants |
+| UserIntegrationTest | Consultation, propriété et suppression des comptes |
+| SessionIntegrationTest | CRUD, validation, participations et autorisations |
+
+Les tests d'intégration vérifient notamment les données
+effectivement persistées en base et les restrictions d'accès
+appliquées par Spring Security.
+
+---
+
+## 15. Exécution des tests
+
+### 15.1 Prérequis
+
+Docker doit être démarré pour permettre l'exécution
+des tests d'intégration.
+
+Vérifier son fonctionnement :
+
+```bash
+docker version
+docker ps
+```
+
+Il n'est pas nécessaire de démarrer manuellement le backend
+ou la base MySQL de développement.
+
+Testcontainers gère automatiquement l'infrastructure nécessaire.
+
+La première exécution peut être plus longue en raison du
+téléchargement des images Docker et des dépendances Maven.
+
+### 15.2 Exécuter tous les tests
+
+Depuis le répertoire `back` :
 
 ```bash
 mvn clean test
 ```
 
-Générer le package de l'application :
+### 15.3 Exécuter une classe de tests unitaires
+
+```powershell
+mvn "-Dtest=SessionServiceTest" test
+```
+
+### 15.4 Exécuter une classe de tests d'intégration
+
+```powershell
+mvn "-Dtest=SessionIntegrationTest" test
+```
+
+### 15.5 Exécuter uniquement les suites d'intégration
+
+```powershell
+mvn "-Dtest=*IntegrationTest" test
+```
+
+### 15.6 Validation complète
+
+```bash
+mvn clean verify
+```
+
+Cette commande permet :
+
+1. De nettoyer les anciens fichiers de compilation.
+2. De compiler le code source.
+3. De compiler les tests.
+4. D'exécuter les tests automatisés.
+5. De générer les rapports de couverture.
+6. De construire le package de l'application.
+7. De vérifier les seuils de couverture JaCoCo.
+
+La validation est réussie lorsque Maven affiche :
+
+```text
+All coverage checks have been met.
+BUILD SUCCESS
+```
+
+---
+
+## 16. Résultats des tests automatisés
+
+### 16.1 Bilan général
+
+| Indicateur | Résultat |
+|---|---:|
+| Suites de tests | 22 |
+| Tests exécutés | 373 |
+| Tests réussis | 373 |
+| Échecs | 0 |
+| Erreurs | 0 |
+| Tests ignorés | 0 |
+| Taux de réussite | 100 % |
+
+### 16.2 Répartition des tests
+
+| Catégorie | Nombre |
+|---|---:|
+| Tests hors package integration | 242 |
+| Tests d'intégration fonctionnelle | 128 |
+| Tests d'intégration infrastructure | 3 |
+| Total | 373 |
+
+Le package `integration` contient 131 tests.
+
+```text
+131 / 373 x 100 = 35,12 %
+```
+
+Le seuil minimal de 30 % de tests d'intégration demandé
+par OpenClassrooms est respecté.
+
+Même en excluant les trois tests d'infrastructure,
+les 128 tests d'intégration fonctionnelle représentent
+34,32 % de l'ensemble des tests backend.
+
+Les deux tests de contexte Spring présents dans `AppConfigTest`
+ne sont pas comptabilisés dans ce ratio conservateur.
+
+---
+
+## 17. Couverture du code — JaCoCo
+
+### 17.1 Configuration Maven
+
+JaCoCo est intégré au cycle de vie Maven.
+
+| Objectif JaCoCo | Responsabilité |
+|---|---|
+| prepare-agent | Instrumentation du code Java |
+| report | Génération des rapports de couverture |
+| check | Vérification des seuils de couverture |
+
+Les seuils sont configurés à 80 % pour les six indicateurs :
+
+- Instructions.
+- Branches.
+- Lignes.
+- Méthodes.
+- Complexité.
+- Classes.
+
+La vérification est exécutée pendant la phase Maven `verify`.
+
+### 17.2 Résultats définitifs
+
+| Indicateur | Éléments couverts | Couverture | Seuil |
+|---|---:|---:|---:|
+| Instructions | 1452 / 1457 | 99,66 % | 80 % |
+| Branches | 76 / 76 | 100 % | 80 % |
+| Lignes | 424 / 426 | 99,53 % | 80 % |
+| Méthodes | 101 / 102 | 99,02 % | 80 % |
+| Complexité | 139 / 140 | 99,29 % | 80 % |
+| Classes | 22 / 22 | 100 % | 80 % |
+
+Tous les seuils de couverture sont validés.
+
+### 17.3 Périmètre de couverture
+
+Le package `dto` est exclu de la couverture JaCoCo,
+conformément aux consignes pédagogiques du projet.
+
+Le code généré automatiquement par Lombok est également
+filtré afin de concentrer la mesure sur le code écrit
+et maintenu manuellement.
+
+Cette configuration est définie dans :
+
+```text
+back/lombok.config
+```
+
+```properties
+config.stopBubbling = true
+lombok.addLombokGeneratedAnnotation = true
+```
+
+L'annotation `@lombok.Generated` permet à JaCoCo d'identifier
+et de filtrer les éléments générés automatiquement.
+
+Ce filtrage ne modifie pas le nombre de tests exécutés.
+
+Les comportements métier et les méthodes écrites manuellement
+restent inclus dans le périmètre analysé.
+
+### 17.4 Code non couvert
+
+Les seuls éléments non couverts dans le périmètre final
+correspondent à la méthode `main()` de la classe :
+
+```text
+SpringBootSecurityJwtApplication
+```
+
+Cette méthode constitue le point d'entrée de l'application
+et ne contient pas de logique métier.
+
+Le chargement du contexte Spring est néanmoins vérifié
+par les tests d'intégration.
+
+Il a été décidé de ne pas ajouter de test artificiel
+uniquement destiné à atteindre 100 % de couverture.
+
+Une couverture élevée ne garantit pas à elle seule
+l'absence d'anomalies.
+
+### 17.5 Rapports de couverture
+
+Rapport HTML :
+
+```text
+target/site/jacoco/index.html
+```
+
+Rapport XML :
+
+```text
+target/site/jacoco/jacoco.xml
+```
+
+Rapports Maven Surefire :
+
+```text
+target/surefire-reports/
+```
+
+Les rapports sont générés localement et ne sont pas
+versionnés dans Git.
+
+Sous Windows PowerShell, ouvrir le rapport HTML :
+
+```powershell
+Invoke-Item target/site/jacoco/index.html
+```
+
+---
+
+## 18. Compilation et packaging
+
+Compiler le projet :
+
+```bash
+mvn clean compile
+```
+
+Construire le package de l'application :
 
 ```bash
 mvn clean package
 ```
 
-À la clôture de l'exercice 1, la compilation Maven est réussie.
+Exécuter la validation complète avec les seuils JaCoCo :
 
-La création et l'enrichissement des tests automatisés Java ainsi que la mesure de leur couverture sont prévus dans l'exercice 2.
+```bash
+mvn clean verify
+```
 
-## Tests de l'API REST avec Postman
+Le fichier JAR exécutable est généré dans :
+
+```text
+target/yoga-app-0.0.1-SNAPSHOT.jar
+```
+
+---
+
+## 19. Tests manuels avec Postman
 
 La collection Postman est disponible dans :
 
 ```text
 postman/yoga.postman_collection.json
 ```
+
+Elle permet de vérifier les principaux endpoints de l'API REST.
+
+Pour utiliser la collection :
+
+1. Démarrer MySQL.
+2. Démarrer le backend Spring Boot.
+3. Importer la collection dans Postman.
+4. Exécuter les requêtes d'authentification.
+5. Utiliser les JWT retournés pour les requêtes protégées.
+
+Les tokens doivent être conservés dans des variables Postman
+locales et ne doivent pas être codés en dur dans la collection.
+
+Les tests manuels complètent les tests automatisés,
+notamment pour l'exploration de l'API et le débogage.
+
+---
+
+## 20. Points de vigilance et améliorations futures
+
+### Reproductibilité
+
+L'image MySQL de développement utilise le tag `latest`.
+
+L'utilisation d'une version figée permettrait d'améliorer
+la reproductibilité des installations.
+
+### Tests
+
+Les tests d'intégration utilisent MySQL 8.4 et ne nécessitent
+pas la base de développement.
+
+Les tests de charge, de concurrence et de performance ne
+font pas partie du périmètre actuel.
+
+### Journalisation
+
+Certains tests négatifs génèrent volontairement des messages
+d'avertissement liés à des JWT invalides ou expirés.
+
+Ces messages sont attendus dans les scénarios correspondants.
+
+### Configuration Hibernate
+
+Des avertissements non bloquants peuvent apparaître lors
+de l'initialisation du schéma temporaire de test avec
+`ddl-auto: create-drop`.
+
+### Sécurité
+
+Les identifiants de démonstration et les paramètres Docker
+locaux sont destinés à un environnement de développement.
+
+Une configuration spécifique serait nécessaire pour un
+déploiement en production.
+
+### Intégration continue
+
+Un pipeline CI pourrait automatiser :
+
+- La compilation Maven.
+- L'exécution des tests.
+- Le démarrage des conteneurs de test.
+- La vérification des seuils JaCoCo.
+- La publication des rapports.
+- L'analyse statique et la surveillance des dépendances.
+
+---
+
+## 21. Documentation complémentaire
+
+- [Documentation principale](../README.md)
+- [Documentation frontend Angular](../front/README.md)
+
+---
+
+## 22. Auteur
+
+**Carole Perrier**
+
+Formation Lead Developer Java Angular — OpenClassrooms
+
+Projet 4 — Testez et améliorez une application full-stack
+
+- Exercice 1 : Améliorez le code existant.
+- Exercice 2 : Implémentez les tests automatisés.
+
+---
+
+**373 tests backend réussis.**
+
+**35,12 % de tests d'intégration.**
+
+**99,66 % de couverture des instructions.**
+
+**100 % de couverture des branches.**
+
+**Tous les seuils JaCoCo validés — BUILD SUCCESS.**
