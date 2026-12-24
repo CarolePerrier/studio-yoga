@@ -4,6 +4,7 @@ import com.openclassrooms.starterjwt.security.services.UserDetailsImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -228,7 +229,10 @@ class AuthTokenFilterTest {
         // Arrange
         request.setRemoteAddr("127.0.0.1");
 
-        String sessionId = request.getSession().getId();
+        HttpSession session = request.getSession();
+        assertNotNull(session);
+
+        String sessionId = session.getId();
 
         prepareValidAuthentication(userDetails);
 
