@@ -318,7 +318,7 @@ class SessionControllerTest {
         // Act & Assert
         mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"))
+                        .content(new byte[]{'{'}))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(sessionService);
@@ -405,7 +405,7 @@ class SessionControllerTest {
         // Act & Assert
         mockMvc.perform(put(BASE_URL + "/{id}", SESSION_ID)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"))
+                        .content(new byte[]{'{'}))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(sessionService);
@@ -460,7 +460,7 @@ class SessionControllerTest {
     void shouldParticipateInSession() throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         // Act & Assert
         mockMvc.perform(post(
@@ -478,7 +478,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         doThrow(new BadRequestException())
                 .when(sessionService)
@@ -500,7 +500,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         doThrow(new NotFoundException())
                 .when(sessionService)
@@ -521,7 +521,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         // Act & Assert
         mockMvc.perform(post(
@@ -551,7 +551,7 @@ class SessionControllerTest {
     void shouldRejectInvalidParticipantId() throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         // Act & Assert
         mockMvc.perform(post(
@@ -570,7 +570,7 @@ class SessionControllerTest {
     void shouldNoLongerParticipateInSession() throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         // Act & Assert
         mockMvc.perform(delete(
@@ -588,7 +588,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         doThrow(new BadRequestException())
                 .when(sessionService)
@@ -609,7 +609,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         doThrow(new NotFoundException())
                 .when(sessionService)
@@ -630,7 +630,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         // Act & Assert
         mockMvc.perform(delete(
@@ -662,7 +662,7 @@ class SessionControllerTest {
             throws Exception {
 
         // Arrange
-        authenticateUser(USER_ID);
+        authenticateUser();
 
         // Act & Assert
         mockMvc.perform(delete(
@@ -715,10 +715,10 @@ class SessionControllerTest {
         verifyNoInteractions(sessionService);
     }
 
-    private void authenticateUser(Long userId) {
+    private void authenticateUser() {
 
         UserDetailsImpl userDetails = UserDetailsImpl.builder()
-                .id(userId)
+                .id(USER_ID)
                 .username("user@example.com")
                 .firstName("Test")
                 .lastName("User")
@@ -737,4 +737,3 @@ class SessionControllerTest {
                 .setAuthentication(authentication);
     }
 }
-
