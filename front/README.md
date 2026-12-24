@@ -238,7 +238,6 @@ Cloner le dépôt GitHub :
 ```bash
 git clone https://github.com/CarolePerrier/studio-yoga.git
 cd studio-yoga
-git checkout feature/automated-tests
 cd front
 ```
 
