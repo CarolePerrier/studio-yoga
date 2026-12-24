@@ -1,0 +1,27 @@
+oc:
+  app:
+    jwtExpirationMs: 86400000
+    jwtSecret: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5YWJjZGVmMDEyMzQ1Njc4OWFiY2RlZg=="
+
+spring:
+  docker:
+    compose:
+      enabled: false
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  sql:
+    init:
+      mode: never
+
+logging:
+  level:
+    org.hibernate: WARN
+    org.springframework: WARN
+    com.openclassrooms: INFO
