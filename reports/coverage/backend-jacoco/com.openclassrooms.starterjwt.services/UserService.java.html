@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">yoga-app</a> &gt; <a href="index.source.html" class="el_package">com.openclassrooms.starterjwt.services</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">package com.openclassrooms.starterjwt.services;
+
+import com.openclassrooms.starterjwt.dto.UserDto;
+import com.openclassrooms.starterjwt.exception.NotFoundException;
+import com.openclassrooms.starterjwt.mapper.UserMapper;
+import com.openclassrooms.starterjwt.models.User;
+import com.openclassrooms.starterjwt.repository.SessionRepository;
+import com.openclassrooms.starterjwt.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
+
+@Service
+@Transactional
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final SessionRepository sessionRepository;
+    private final UserMapper userMapper;
+
+    public UserService(UserRepository userRepository,
+                       SessionRepository sessionRepository,
+<span class="fc" id="L25">                       UserMapper userMapper) {</span>
+<span class="fc" id="L26">        this.userRepository = userRepository;</span>
+<span class="fc" id="L27">        this.sessionRepository = sessionRepository;</span>
+<span class="fc" id="L28">        this.userMapper = userMapper;</span>
+<span class="fc" id="L29">    }</span>
+
+    @Transactional(readOnly = true)
+    public UserDto getById(Long id, String username) {
+<span class="fc" id="L33">        User user = this.findById(id);</span>
+
+<span class="fc" id="L35">        this.checkOwnership(user, username);</span>
+
+<span class="fc" id="L37">        return this.userMapper.toDto(user);</span>
+    }
+
+    public void delete(Long id, String username) {
+<span class="fc" id="L41">        User user = this.findById(id);</span>
+
+<span class="fc" id="L43">        this.checkOwnership(user, username);</span>
+
+<span class="fc" id="L45">        this.sessionRepository.deleteParticipationsByUserId(id);</span>
+<span class="fc" id="L46">        this.userRepository.delete(user);</span>
+<span class="fc" id="L47">    }</span>
+
+    private User findById(Long id) {
+<span class="fc" id="L50">        return this.userRepository.findById(id)</span>
+<span class="fc" id="L51">                .orElseThrow(NotFoundException::new);</span>
+    }
+
+    private void checkOwnership(User user, String username) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (username == null</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                || !Objects.equals(username, user.getEmail())) {</span>
+
+<span class="fc" id="L58">            throw new AccessDeniedException(</span>
+                    &quot;You are not allowed to access this account&quot;
+            );
+        }
+<span class="fc" id="L62">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
