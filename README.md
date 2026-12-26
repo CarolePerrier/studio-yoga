@@ -538,15 +538,19 @@ les six seuils de couverture JaCoCo configurés à 80 %.
 
 | Indicateur | Jest | Cypress | JaCoCo |
 |---|---:|---:|---:|
-| Instructions | 100 % | 92,57 % | 99,66 % |
+| Instructions | 100 % | 92,57 % | 100 % |
 | Branches | 100 % | 88,63 % | 100 % |
-| Fonctions / Méthodes | 100 % | 93,33 % | 99,02 % |
-| Lignes | 100 % | 92,01 % | 99,53 % |
-| Complexité | — | — | 99,29 % |
+| Fonctions / Méthodes | 100 % | 93,33 % | 100 % |
+| Lignes | 100 % | 92,01 % | 100 % |
+| Complexité | — | — | 100 % |
 | Classes | — | — | 100 % |
 
 Tous les indicateurs mesurés dépassent le seuil
 de couverture de 80 % demandé par OpenClassrooms.
+
+Le frontend atteint 100 % de couverture avec Jest
+et le backend atteint 100 % de couverture sur les
+six indicateurs JaCoCo.
 
 ### Proportion des tests d'intégration
 
@@ -580,9 +584,10 @@ du périmètre analysé par chaque outil.
   avec l'annotation `@lombok.Generated` et filtré par JaCoCo.
 - Les méthodes écrites manuellement restent incluses
   dans le périmètre de couverture JaCoCo.
-- La méthode `main()` de l'application Spring Boot n'est
-  pas directement testée, car elle ne contient aucune
-  logique métier.
+- La méthode `main()` de l'application Spring Boot est
+  exécutée lors du démarrage du contexte Spring dans
+  les tests d'intégration, grâce à la configuration
+  `@SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)`.
 
 Le filtrage du code généré par Lombok affine le périmètre
 de mesure sans augmenter artificiellement le nombre

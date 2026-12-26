@@ -6,7 +6,7 @@
 ![JUnit](https://img.shields.io/badge/JUnit-5-green)
 ![Mockito](https://img.shields.io/badge/Mockito-Unit_Testing-green)
 ![Testcontainers](https://img.shields.io/badge/Testcontainers-1.21.4-blue)
-![JaCoCo](https://img.shields.io/badge/JaCoCo-99.66%25-brightgreen)
+![JaCoCo](https://img.shields.io/badge/JaCoCo-100%25-brightgreen)
 ![Tests](https://img.shields.io/badge/Tests-373_passed-brightgreen)
 
 [Retour à la documentation principale](../README.md)
@@ -978,14 +978,18 @@ La vérification est exécutée pendant la phase Maven `verify`.
 
 | Indicateur | Éléments couverts | Couverture | Seuil |
 |---|---:|---:|---:|
-| Instructions | 1452 / 1457 | 99,66 % | 80 % |
+| Instructions | 1457 / 1457 | 100 % | 80 % |
 | Branches | 76 / 76 | 100 % | 80 % |
-| Lignes | 424 / 426 | 99,53 % | 80 % |
-| Méthodes | 101 / 102 | 99,02 % | 80 % |
-| Complexité | 139 / 140 | 99,29 % | 80 % |
+| Lignes | 426 / 426 | 100 % | 80 % |
+| Méthodes | 102 / 102 | 100 % | 80 % |
+| Complexité | 140 / 140 | 100 % | 80 % |
 | Classes | 22 / 22 | 100 % | 80 % |
 
 Tous les seuils de couverture sont validés.
+
+Les 373 tests backend permettent d'atteindre une
+couverture de 100 % sur les six indicateurs JaCoCo,
+dans le périmètre de couverture défini.
 
 ### 17.3 Périmètre de couverture
 
@@ -1015,26 +1019,38 @@ Ce filtrage ne modifie pas le nombre de tests exécutés.
 Les comportements métier et les méthodes écrites manuellement
 restent inclus dans le périmètre analysé.
 
-### 17.4 Code non couvert
+### 17.4 Couverture du point d'entrée de l'application
 
-Les seuls éléments non couverts dans le périmètre final
-correspondent à la méthode `main()` de la classe :
+La méthode `main()` de la classe
+`SpringBootSecurityJwtApplication` constitue le point
+d'entrée de l'application Spring Boot.
 
-```text
-SpringBootSecurityJwtApplication
+La classe abstraite `AbstractIntegrationTest` utilise
+la configuration suivante :
+
+```java
+@SpringBootTest(useMainMethod = SpringBootTest.UseMainMethod.ALWAYS)
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
 ```
 
-Cette méthode constitue le point d'entrée de l'application
-et ne contient pas de logique métier.
+Cette configuration permet d'exécuter la méthode `main()`
+lors du démarrage du contexte Spring utilisé par les
+tests d'intégration.
 
-Le chargement du contexte Spring est néanmoins vérifié
-par les tests d'intégration.
+Elle permet ainsi de couvrir le point d'entrée réel
+de l'application sans ajouter de test supplémentaire
+uniquement destiné à augmenter la couverture.
 
-Il a été décidé de ne pas ajouter de test artificiel
-uniquement destiné à atteindre 100 % de couverture.
+Le profil `test` et la configuration dynamique de
+Testcontainers permettent de conserver un environnement
+de test isolé de la base de données de développement.
 
-Une couverture élevée ne garantit pas à elle seule
-l'absence d'anomalies.
+Aucun élément du périmètre analysé par JaCoCo
+ne reste non couvert.
+
+Une couverture de 100 % ne garantit toutefois pas
+à elle seule l'absence d'anomalies.
 
 ### 17.5 Rapports de couverture
 
@@ -1196,8 +1212,6 @@ Projet 4 — Testez et améliorez une application full-stack
 
 **35,12 % de tests d'intégration.**
 
-**99,66 % de couverture des instructions.**
-
-**100 % de couverture des branches.**
+**100 % de couverture sur les six indicateurs JaCoCo.**
 
 **Tous les seuils JaCoCo validés — BUILD SUCCESS.**
