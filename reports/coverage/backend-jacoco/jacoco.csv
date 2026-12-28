@@ -12,10 +12,10 @@ yoga-app,com.openclassrooms.starterjwt.security.jwt,JwtUtils,0,53,0,0,0,22,0,3,0
 yoga-app,com.openclassrooms.starterjwt.exception,NotFoundException,0,7,0,0,0,4,0,2,0,2
 yoga-app,com.openclassrooms.starterjwt.exception,GlobalExceptionHandler,0,29,0,2,0,9,0,7,0,6
 yoga-app,com.openclassrooms.starterjwt.exception,BadRequestException,0,7,0,0,0,4,0,2,0,2
-yoga-app,com.openclassrooms.starterjwt.controllers,UserController,0,32,0,2,0,11,0,5,0,4
-yoga-app,com.openclassrooms.starterjwt.controllers,TeacherController,0,17,0,0,0,7,0,3,0,3
-yoga-app,com.openclassrooms.starterjwt.controllers,SessionController,0,66,0,2,0,22,0,10,0,9
-yoga-app,com.openclassrooms.starterjwt.controllers,AuthController,0,18,0,0,0,7,0,3,0,3
+yoga-app,com.openclassrooms.starterjwt.controllers,UserController,0,42,0,2,0,14,0,6,0,5
+yoga-app,com.openclassrooms.starterjwt.controllers,TeacherController,0,27,0,0,0,10,0,4,0,4
+yoga-app,com.openclassrooms.starterjwt.controllers,SessionController,0,91,0,2,0,30,0,11,0,10
+yoga-app,com.openclassrooms.starterjwt.controllers,AuthController,0,28,0,0,0,10,0,4,0,4
 yoga-app,com.openclassrooms.starterjwt.mapper,SessionMapperImpl,0,151,0,14,0,38,0,14,0,7
 yoga-app,com.openclassrooms.starterjwt.mapper,TeacherMapperImpl,0,125,0,12,0,33,0,11,0,5
 yoga-app,com.openclassrooms.starterjwt.mapper,UserMapperImpl,0,152,0,12,0,39,0,11,0,5
