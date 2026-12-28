@@ -1,16 +1,5 @@
 # 🧘 Studio Yoga — Full-Stack Application
 
-![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-green)
-![Angular](https://img.shields.io/badge/Angular-19-red)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)
-![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
-![Docker](https://img.shields.io/badge/Docker-Containerization-blue)
-![Tests](https://img.shields.io/badge/Tests-673_passed-brightgreen)
-![Jest](https://img.shields.io/badge/Jest-100%25-brightgreen)
-![Cypress](https://img.shields.io/badge/Cypress-coverage_%3E_88%25-brightgreen)
-![JaCoCo](https://img.shields.io/badge/JaCoCo-coverage_%3E_99%25-brightgreen)
-
 ## 📖 Présentation
 
 Studio Yoga est une application web full-stack permettant de gérer
@@ -363,6 +352,14 @@ Outils principaux :
 - JUnit
 - Mockito
 
+### Tests des controllers REST
+
+Les Spring MVC Test Slices (`@WebMvcTest`) utilisent MockMvc,
+`@MockitoBean` et un `ObjectMapper` injecté par Spring pour
+vérifier les échanges HTTP dans un contexte web ciblé.
+Les tests paramétrés JUnit 5 et les vérifications Mockito
+renforcées complètent les tests backend.
+
 ### Tests d'intégration
 
 Ils vérifient la collaboration entre plusieurs composants
@@ -531,8 +528,8 @@ les six seuils de couverture JaCoCo configurés à 80 %.
 |---|---:|---:|---:|
 | Jest | 186 | 186 | 0 |
 | Cypress | 114 | 114 | 0 |
-| JUnit / Mockito / Testcontainers | 373 | 373 | 0 |
-| **TOTAL** | **673** | **673** | **0** |
+| JUnit / Mockito / Testcontainers | 375 | 375 | 0 |
+| **TOTAL** | **675** | **675** | **0** |
 
 ### Couverture du code
 
@@ -557,7 +554,7 @@ six indicateurs JaCoCo.
 | Périmètre | Tests d'intégration | Total | Proportion |
 |---|---:|---:|---:|
 | Frontend Jest | 60 minimum | 186 | 32,26 % minimum |
-| Backend | 131 | 373 | 35,12 % |
+| Backend | 131 | 375 | 34,93 % |
 
 Le seuil minimal de 30 % de tests d'intégration est respecté
 pour le frontend et le backend.
@@ -567,7 +564,7 @@ et 3 tests d'intégration d'infrastructure dans le package
 `integration`.
 
 Même en ne comptabilisant que les tests fonctionnels,
-la proportion atteint 34,32 %.
+la proportion atteint 34,13 %.
 
 ### Périmètre de couverture
 
@@ -636,6 +633,9 @@ npm run build
 - Optimisation de la validation des tokens JWT.
 - Tests unitaires et d'intégration.
 - Vérification automatique des seuils JaCoCo.
+- Journalisation SLF4J des quatre controllers REST (DEBUG / INFO),
+  sans données sensibles dans les messages ajoutés.
+- Tests paramétrés et vérifications Mockito renforcées.
 
 ---
 
@@ -678,6 +678,7 @@ et les rapports de couverture propres à chaque partie.
 | refactor/backend | Refactorisation backend |
 | refactor/fullstack | Consolidation des améliorations full-stack |
 | feature/automated-tests | Implémentation des tests automatisés |
+| refactor/backend-test-quality | Amélioration des tests backend et journalisation |
 
 Les branches de développement permettent de conserver
 l'historique des différentes étapes du projet.
@@ -702,4 +703,4 @@ https://github.com/OpenClassrooms-Student-Center/Testez-et-am-liorez-une-applica
 
 **Studio Yoga — Java · Spring Boot · Angular · MySQL · Docker**
 
-**673 tests automatisés réussis — Tous les seuils de couverture validés.**
+**675 tests automatisés réussis — Tous les seuils de couverture validés.**

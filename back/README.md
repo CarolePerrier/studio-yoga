@@ -1,14 +1,5 @@
 # Studio Yoga — Backend Java / Spring Boot
 
-![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-green)
-![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
-![JUnit](https://img.shields.io/badge/JUnit-5-green)
-![Mockito](https://img.shields.io/badge/Mockito-Unit_Testing-green)
-![Testcontainers](https://img.shields.io/badge/Testcontainers-1.21.4-blue)
-![JaCoCo](https://img.shields.io/badge/JaCoCo-100%25-brightgreen)
-![Tests](https://img.shields.io/badge/Tests-373_passed-brightgreen)
-
 [Retour à la documentation principale](../README.md)
 
 ---
@@ -691,6 +682,10 @@ JUnit 5 assure l'exécution des tests et les assertions.
 Mockito permet de simuler les dépendances, de contrôler
 leurs comportements et de vérifier leurs interactions.
 
+Les tests paramétrés JUnit 5 (`@ParameterizedTest`) regroupent
+les scénarios similaires. Les vérifications Mockito renforcent
+le contrôle des interactions attendues avec les dépendances.
+
 Les tests suivent notamment le principe AAA :
 
 ```text
@@ -713,6 +708,12 @@ Les principaux comportements testés concernent :
 - La gestion des exceptions.
 
 ### 13.3 Tests des controllers
+
+Les quatre classes de tests des controllers utilisent les Spring MVC
+Test Slices (`@WebMvcTest`), avec des dépendances simulées via
+`@MockitoBean` et un `ObjectMapper` injecté par Spring.
+Cette approche charge un contexte web ciblé plutôt que le contexte
+applicatif complet.
 
 MockMvc permet de simuler des requêtes HTTP sans nécessiter
 le démarrage d'un serveur web externe.
@@ -917,8 +918,8 @@ BUILD SUCCESS
 | Indicateur | Résultat |
 |---|---:|
 | Suites de tests | 22 |
-| Tests exécutés | 373 |
-| Tests réussis | 373 |
+| Tests exécutés | 375 |
+| Tests réussis | 375 |
 | Échecs | 0 |
 | Erreurs | 0 |
 | Tests ignorés | 0 |
@@ -928,15 +929,15 @@ BUILD SUCCESS
 
 | Catégorie | Nombre |
 |---|---:|
-| Tests hors package integration | 242 |
+| Tests hors package integration | 244 |
 | Tests d'intégration fonctionnelle | 128 |
 | Tests d'intégration infrastructure | 3 |
-| Total | 373 |
+| Total | 375 |
 
 Le package `integration` contient 131 tests.
 
 ```text
-131 / 373 x 100 = 35,12 %
+131 / 375 x 100 = 34,93 %
 ```
 
 Le seuil minimal de 30 % de tests d'intégration demandé
@@ -944,7 +945,7 @@ par OpenClassrooms est respecté.
 
 Même en excluant les trois tests d'infrastructure,
 les 128 tests d'intégration fonctionnelle représentent
-34,32 % de l'ensemble des tests backend.
+34,13 % de l'ensemble des tests backend.
 
 Les deux tests de contexte Spring présents dans `AppConfigTest`
 ne sont pas comptabilisés dans ce ratio conservateur.
@@ -978,16 +979,16 @@ La vérification est exécutée pendant la phase Maven `verify`.
 
 | Indicateur | Éléments couverts | Couverture | Seuil |
 |---|---:|---:|---:|
-| Instructions | 1457 / 1457 | 100 % | 80 % |
+| Instructions | 1512 / 1512 | 100 % | 80 % |
 | Branches | 76 / 76 | 100 % | 80 % |
-| Lignes | 426 / 426 | 100 % | 80 % |
-| Méthodes | 102 / 102 | 100 % | 80 % |
-| Complexité | 140 / 140 | 100 % | 80 % |
+| Lignes | 443 / 443 | 100 % | 80 % |
+| Méthodes | 106 / 106 | 100 % | 80 % |
+| Complexité | 144 / 144 | 100 % | 80 % |
 | Classes | 22 / 22 | 100 % | 80 % |
 
 Tous les seuils de couverture sont validés.
 
-Les 373 tests backend permettent d'atteindre une
+Les 375 tests backend permettent d'atteindre une
 couverture de 100 % sur les six indicateurs JaCoCo,
 dans le périmètre de couverture défini.
 
@@ -1072,8 +1073,9 @@ Rapports Maven Surefire :
 target/surefire-reports/
 ```
 
-Les rapports sont générés localement et ne sont pas
-versionnés dans Git.
+Les rapports sont générés localement dans `target/`, qui n’est pas
+versionné. Une copie du rapport HTML est destinée à la publication
+dans `reports/coverage/backend-jacoco/` à la racine du dépôt.
 
 Sous Windows PowerShell, ouvrir le rapport HTML :
 
@@ -1156,6 +1158,14 @@ font pas partie du périmètre actuel.
 
 ### Journalisation
 
+Les quatre controllers REST utilisent SLF4J via `@Slf4j`.
+Les demandes de consultation et d’authentification sont journalisées
+au niveau DEBUG, et les demandes de création, modification ou
+suppression administrative au niveau INFO, ainsi que la suppression
+de compte. Les messages ajoutés ne contiennent ni identifiants,
+ni mots de passe, ni tokens JWT. Ils signalent la réception des
+requêtes, et non leur réussite.
+
 Certains tests négatifs génèrent volontairement des messages
 d'avertissement liés à des JWT invalides ou expirés.
 
@@ -1208,9 +1218,9 @@ Projet 4 — Testez et améliorez une application full-stack
 
 ---
 
-**373 tests backend réussis.**
+**375 tests backend réussis.**
 
-**35,12 % de tests d'intégration.**
+**34,93 % de tests d'intégration.**
 
 **100 % de couverture sur les six indicateurs JaCoCo.**
 
