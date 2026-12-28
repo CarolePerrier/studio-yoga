@@ -4,6 +4,7 @@ import com.openclassrooms.starterjwt.dto.SessionDto;
 import com.openclassrooms.starterjwt.security.services.UserDetailsImpl;
 import com.openclassrooms.starterjwt.services.SessionService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/session")
 public class SessionController {
@@ -31,6 +33,8 @@ public class SessionController {
     public ResponseEntity<SessionDto> findById(
             @PathVariable("id") Long id) {
 
+        log.debug("Session lookup requested");
+
         return ResponseEntity.ok(
                 this.sessionService.getById(id)
         );
@@ -38,6 +42,8 @@ public class SessionController {
 
     @GetMapping
     public ResponseEntity<List<SessionDto>> findAll() {
+
+        log.debug("Session list requested");
 
         return ResponseEntity.ok(
                 this.sessionService.findAll()
@@ -47,6 +53,8 @@ public class SessionController {
     @PostMapping
     public ResponseEntity<SessionDto> create(
             @Valid @RequestBody SessionDto sessionDto) {
+
+        log.info("Session creation requested");
 
         return ResponseEntity.ok(
                 this.sessionService.create(sessionDto)
@@ -58,6 +66,8 @@ public class SessionController {
             @PathVariable("id") Long id,
             @Valid @RequestBody SessionDto sessionDto) {
 
+        log.info("Session update requested");
+
         return ResponseEntity.ok(
                 this.sessionService.update(id, sessionDto)
         );
@@ -66,6 +76,8 @@ public class SessionController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable("id") Long id) {
+
+        log.info("Session deletion requested");
 
         this.sessionService.delete(id);
 
@@ -77,6 +89,8 @@ public class SessionController {
             @PathVariable("id") Long id,
             @PathVariable("userId") Long userId,
             @AuthenticationPrincipal UserDetailsImpl userDetails) {
+
+        log.debug("Session participation requested");
 
         this.sessionService.participate(
                 id,
@@ -92,6 +106,8 @@ public class SessionController {
             @PathVariable("id") Long id,
             @PathVariable("userId") Long userId,
             @AuthenticationPrincipal UserDetailsImpl userDetails) {
+
+        log.debug("Session participation cancellation requested");
 
         this.sessionService.noLongerParticipate(
                 id,

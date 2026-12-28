@@ -6,12 +6,14 @@ import com.openclassrooms.starterjwt.payload.response.JwtResponse;
 import com.openclassrooms.starterjwt.payload.response.MessageResponse;
 import com.openclassrooms.starterjwt.services.AuthService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -26,6 +28,8 @@ public class AuthController {
     public ResponseEntity<JwtResponse> authenticateUser(
             @Valid @RequestBody LoginRequest loginRequest) {
 
+        log.debug("Authentication request received");
+
         return ResponseEntity.ok(
                 authService.authenticateUser(loginRequest)
         );
@@ -34,6 +38,8 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<MessageResponse> registerUser(
             @Valid @RequestBody SignupRequest signUpRequest) {
+
+        log.debug("Registration request received");
 
         return ResponseEntity.ok(
                 authService.registerUser(signUpRequest)

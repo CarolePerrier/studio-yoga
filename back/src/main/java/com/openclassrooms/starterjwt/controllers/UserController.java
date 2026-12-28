@@ -2,6 +2,7 @@ package com.openclassrooms.starterjwt.controllers;
 
 import com.openclassrooms.starterjwt.dto.UserDto;
 import com.openclassrooms.starterjwt.services.UserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -26,6 +28,8 @@ public class UserController {
             @PathVariable("id") Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
 
+        log.debug("User lookup requested");
+
         return ResponseEntity.ok(
                 this.userService.getById(
                         id,
@@ -38,6 +42,8 @@ public class UserController {
     public ResponseEntity<Void> delete(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
+
+        log.info("User deletion requested");
 
         this.userService.delete(id, getUsername(userDetails));
 
