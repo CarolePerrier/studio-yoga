@@ -3,23 +3,22 @@ package com.openclassrooms.starterjwt.controllers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openclassrooms.starterjwt.dto.SessionDto;
 import com.openclassrooms.starterjwt.exception.BadRequestException;
-import com.openclassrooms.starterjwt.exception.GlobalExceptionHandler;
 import com.openclassrooms.starterjwt.exception.NotFoundException;
 import com.openclassrooms.starterjwt.security.services.UserDetailsImpl;
 import com.openclassrooms.starterjwt.services.SessionService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.Date;
 import java.util.List;
@@ -30,7 +29,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class)
+@WebMvcTest(controllers = SessionController.class)
+@AutoConfigureMockMvc(addFilters = false)
+@ActiveProfiles("test")
 class SessionControllerTest {
 
     private static final String BASE_URL = "/api/session";
@@ -41,13 +42,16 @@ class SessionControllerTest {
     private static final Long OTHER_USER_ID = 4L;
     private static final Long UNKNOWN_ID = 999L;
 
-    @Mock
+    @MockitoBean
     private SessionService sessionService;
 
-    @InjectMocks
-    private SessionController sessionController;
+    @MockitoBean
+    private JpaMetamodelMappingContext jpaMetamodelMappingContext;
 
+    @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     private SessionDto sessionDto;
@@ -57,17 +61,6 @@ class SessionControllerTest {
     void setUp() {
 
         SecurityContextHolder.clearContext();
-
-        objectMapper = new ObjectMapper()
-                .findAndRegisterModules();
-
-        mockMvc = MockMvcBuilders
-                .standaloneSetup(sessionController)
-                .setControllerAdvice(new GlobalExceptionHandler())
-                .setCustomArgumentResolvers(
-                        new AuthenticationPrincipalArgumentResolver()
-                )
-                .build();
 
         sessionDto = new SessionDto();
         sessionDto.setName("Morning Yoga");
