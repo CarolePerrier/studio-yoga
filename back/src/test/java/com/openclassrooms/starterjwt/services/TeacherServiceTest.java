@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -69,6 +70,8 @@ class TeacherServiceTest {
 
         verify(teacherRepository).findAll();
         verify(teacherMapper).toDto(teachers);
+
+        verifyNoMoreInteractions(teacherRepository, teacherMapper);
     }
 
     @Test
@@ -90,6 +93,8 @@ class TeacherServiceTest {
 
         verify(teacherRepository).findAll();
         verify(teacherMapper).toDto(teachers);
+
+        verifyNoMoreInteractions(teacherRepository, teacherMapper);
     }
 
     @Test
@@ -109,6 +114,8 @@ class TeacherServiceTest {
 
         verify(teacherRepository).findById(1L);
         verify(teacherMapper).toDto(teacher);
+
+        verifyNoMoreInteractions(teacherRepository, teacherMapper);
     }
 
     @Test
@@ -125,6 +132,8 @@ class TeacherServiceTest {
 
         verify(teacherRepository).findById(99L);
         verifyNoInteractions(teacherMapper);
+
+        verifyNoMoreInteractions(teacherRepository);
     }
 
     @Test
@@ -141,6 +150,8 @@ class TeacherServiceTest {
 
         verify(teacherRepository).findById(1L);
         verifyNoInteractions(teacherMapper);
+
+        verifyNoMoreInteractions(teacherRepository);
     }
 
     @Test
@@ -157,5 +168,7 @@ class TeacherServiceTest {
 
         verify(teacherRepository).findById(99L);
         verifyNoInteractions(teacherMapper);
+
+        verifyNoMoreInteractions(teacherRepository);
     }
 }

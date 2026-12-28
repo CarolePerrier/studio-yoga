@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
@@ -75,6 +76,9 @@ class UserServiceTest {
 
         verify(userRepository).findById(USER_ID);
         verify(userMapper).toDto(user);
+
+        verifyNoInteractions(sessionRepository);
+        verifyNoMoreInteractions(userRepository, userMapper);
     }
 
     @Test
@@ -90,6 +94,9 @@ class UserServiceTest {
         );
 
         verifyNoInteractions(userMapper, sessionRepository);
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -105,6 +112,9 @@ class UserServiceTest {
         );
 
         verifyNoInteractions(userMapper, sessionRepository);
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -120,6 +130,9 @@ class UserServiceTest {
         );
 
         verifyNoInteractions(userMapper, sessionRepository);
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -143,6 +156,8 @@ class UserServiceTest {
         order.verify(userRepository).delete(user);
 
         verifyNoInteractions(userMapper);
+
+        verifyNoMoreInteractions(userRepository, sessionRepository);
     }
 
     @Test
@@ -159,6 +174,9 @@ class UserServiceTest {
 
         verify(userRepository, never()).delete(user);
         verifyNoInteractions(sessionRepository, userMapper);
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -175,6 +193,9 @@ class UserServiceTest {
 
         verify(userRepository, never()).delete(user);
         verifyNoInteractions(sessionRepository, userMapper);
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -191,5 +212,8 @@ class UserServiceTest {
 
         verify(userRepository, never()).delete(user);
         verifyNoInteractions(sessionRepository, userMapper);
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(userRepository);
     }
 }

@@ -86,6 +86,8 @@ class AuthTokenFilterTest {
 
         verifyNoInteractions(jwtUtils, userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(filterChain);
     }
 
     @Test
@@ -103,6 +105,8 @@ class AuthTokenFilterTest {
 
         verifyNoInteractions(jwtUtils, userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(filterChain);
     }
 
     @Test
@@ -120,6 +124,8 @@ class AuthTokenFilterTest {
 
         verifyNoInteractions(jwtUtils, userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(filterChain);
     }
 
     @Test
@@ -137,6 +143,8 @@ class AuthTokenFilterTest {
 
         verifyNoInteractions(jwtUtils, userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(filterChain);
     }
 
     @Test
@@ -158,6 +166,8 @@ class AuthTokenFilterTest {
         verify(jwtUtils).validateAndExtractUsername("");
         verifyNoInteractions(userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(jwtUtils, filterChain);
     }
 
     // ========================================
@@ -191,6 +201,8 @@ class AuthTokenFilterTest {
         verify(jwtUtils).validateAndExtractUsername(TOKEN);
         verify(userDetailsService).loadUserByUsername(EMAIL);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(jwtUtils, userDetailsService, filterChain);
     }
 
     @Test
@@ -220,6 +232,8 @@ class AuthTokenFilterTest {
         verify(jwtUtils).validateAndExtractUsername(TOKEN);
         verify(userDetailsService).loadUserByUsername(EMAIL);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(jwtUtils, userDetailsService, filterChain);
     }
 
     @Test
@@ -253,6 +267,10 @@ class AuthTokenFilterTest {
         assertEquals(sessionId, details.getSessionId());
 
         verify(filterChain).doFilter(request, response);
+
+        verify(jwtUtils).validateAndExtractUsername(TOKEN);
+        verify(userDetailsService).loadUserByUsername(EMAIL);
+        verifyNoMoreInteractions(jwtUtils, userDetailsService, filterChain);
     }
 
     // ========================================
@@ -406,6 +424,8 @@ class AuthTokenFilterTest {
         verify(jwtUtils).validateAndExtractUsername(TOKEN);
         verify(userDetailsService).loadUserByUsername(EMAIL);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(jwtUtils, userDetailsService, filterChain);
     }
 
     @Test
@@ -437,6 +457,8 @@ class AuthTokenFilterTest {
         verify(jwtUtils).validateAndExtractUsername(TOKEN);
         verify(userDetailsService).loadUserByUsername(EMAIL);
         verifyNoInteractions(filterChain);
+
+        verifyNoMoreInteractions(jwtUtils, userDetailsService);
     }
 
     // ========================================
@@ -464,6 +486,8 @@ class AuthTokenFilterTest {
 
         verifyNoInteractions(jwtUtils, userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(filterChain);
     }
 
     // ========================================
@@ -493,6 +517,8 @@ class AuthTokenFilterTest {
 
         verifyNoInteractions(jwtUtils, userDetailsService);
         verify(filterChain).doFilter(request, response);
+
+        verifyNoMoreInteractions(filterChain);
     }
 
     // ========================================
@@ -558,6 +584,7 @@ class AuthTokenFilterTest {
         verify(jwtUtils).validateAndExtractUsername(TOKEN);
         verifyNoInteractions(userDetailsService);
         verify(filterChain).doFilter(request, response);
+        verifyNoMoreInteractions(jwtUtils, filterChain);
     }
 
     private List<String> getAuthorities(

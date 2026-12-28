@@ -67,6 +67,8 @@ class DatabaseUserDetailsServiceTest {
         assertInstanceOf(UserDetailsImpl.class, result);
 
         verify(userRepository).findByEmail(EMAIL);
+
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -94,6 +96,8 @@ class DatabaseUserDetailsServiceTest {
         );
 
         verify(userRepository).findByEmail(EMAIL);
+
+        verifyNoMoreInteractions(userRepository);
     }
 
     // ========================================
@@ -120,6 +124,8 @@ class DatabaseUserDetailsServiceTest {
         assertEquals(List.of("ROLE_USER"), authorities);
 
         verify(userRepository).findByEmail(EMAIL);
+
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -152,6 +158,8 @@ class DatabaseUserDetailsServiceTest {
         );
 
         verify(userRepository).findByEmail(EMAIL);
+
+        verifyNoMoreInteractions(userRepository);
     }
 
     // ========================================
@@ -172,6 +180,8 @@ class DatabaseUserDetailsServiceTest {
         );
 
         verify(userRepository).findByEmail(EMAIL);
+
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -197,6 +207,8 @@ class DatabaseUserDetailsServiceTest {
         );
 
         verify(userRepository).findByEmail(unknownEmail);
+
+        verifyNoMoreInteractions(userRepository);
     }
 
     // ========================================

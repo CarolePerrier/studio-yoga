@@ -142,6 +142,9 @@ class AuthServiceTest {
 
         verify(jwtUtils).generateJwtToken(authentication);
         verifyNoInteractions(passwordEncoder, userRepository);
+
+        verify(authentication).getPrincipal();
+        verifyNoMoreInteractions(authenticationManager, jwtUtils, authentication);
     }
 
     @Test
@@ -163,6 +166,11 @@ class AuthServiceTest {
         );
 
         verify(jwtUtils).generateJwtToken(authentication);
+
+        verifyNoInteractions(passwordEncoder, userRepository);
+        verify(authenticationManager).authenticate(any(Authentication.class));
+        verify(authentication).getPrincipal();
+        verifyNoMoreInteractions(authenticationManager, jwtUtils, authentication);
     }
 
     @Test
@@ -179,6 +187,11 @@ class AuthServiceTest {
         assertEquals(JWT_TOKEN, result.getToken());
 
         verify(jwtUtils).generateJwtToken(authentication);
+
+        verifyNoInteractions(passwordEncoder, userRepository);
+        verify(authenticationManager).authenticate(any(Authentication.class));
+        verify(authentication).getPrincipal();
+        verifyNoMoreInteractions(authenticationManager, jwtUtils, authentication);
     }
 
     @Test
@@ -205,6 +218,10 @@ class AuthServiceTest {
                 passwordEncoder,
                 userRepository
         );
+
+        verifyNoInteractions(authentication);
+        verify(authenticationManager).authenticate(any(Authentication.class));
+        verifyNoMoreInteractions(authenticationManager);
     }
 
     // ==================================================
@@ -239,6 +256,10 @@ class AuthServiceTest {
         assertEquals(LAST_NAME, savedUser.getLastName());
 
         verifyNoInteractions(authenticationManager, jwtUtils);
+
+        verifyNoInteractions(authentication);
+        verify(passwordEncoder).encode(PASSWORD);
+        verifyNoMoreInteractions(passwordEncoder, userRepository);
     }
 
     @Test
@@ -269,6 +290,9 @@ class AuthServiceTest {
                 authenticationManager,
                 jwtUtils
         );
+
+        verifyNoInteractions(authentication);
+        verifyNoMoreInteractions(userRepository);
     }
 
     @Test
@@ -300,6 +324,9 @@ class AuthServiceTest {
                 PASSWORD,
                 savedUser.getPassword()
         );
+
+        verifyNoInteractions(authenticationManager, jwtUtils, authentication);
+        verifyNoMoreInteractions(passwordEncoder, userRepository);
     }
 
     @Test
@@ -316,6 +343,11 @@ class AuthServiceTest {
         User savedUser = userCaptor.getValue();
 
         assertFalse(savedUser.isAdmin());
+
+        verifyNoInteractions(authenticationManager, jwtUtils, authentication);
+        verify(userRepository).existsByEmail(EMAIL);
+        verify(passwordEncoder).encode(PASSWORD);
+        verifyNoMoreInteractions(passwordEncoder, userRepository);
     }
 
     @Test
@@ -343,6 +375,11 @@ class AuthServiceTest {
                 .save(any(User.class));
 
         verifyNoInteractions(authenticationManager, jwtUtils);
+
+        verifyNoInteractions(authentication);
+        verify(userRepository).existsByEmail(EMAIL);
+        verify(passwordEncoder).encode(PASSWORD);
+        verifyNoMoreInteractions(passwordEncoder, userRepository);
     }
 
     @Test
@@ -369,6 +406,11 @@ class AuthServiceTest {
 
         verify(userRepository).save(any(User.class));
         verifyNoInteractions(authenticationManager, jwtUtils);
+
+        verifyNoInteractions(authentication);
+        verify(userRepository).existsByEmail(EMAIL);
+        verify(passwordEncoder).encode(PASSWORD);
+        verifyNoMoreInteractions(passwordEncoder, userRepository);
     }
 
     // ==================================================

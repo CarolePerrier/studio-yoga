@@ -11,6 +11,9 @@ import com.openclassrooms.starterjwt.repository.SessionRepository;
 import com.openclassrooms.starterjwt.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -122,6 +125,9 @@ class SessionServiceTest {
 
         verify(sessionRepository).findAll();
         verify(sessionMapper).toDto(sessions);
+
+        verifyNoInteractions(userRepository, teacherService);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper);
     }
 
     @Test
@@ -143,6 +149,9 @@ class SessionServiceTest {
 
         verify(sessionRepository).findAll();
         verify(sessionMapper).toDto(sessions);
+
+        verifyNoInteractions(userRepository, teacherService);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper);
     }
 
     // ==================================================
@@ -166,6 +175,9 @@ class SessionServiceTest {
 
         verify(sessionRepository).findById(SESSION_ID);
         verify(sessionMapper).toDto(session);
+
+        verifyNoInteractions(userRepository, teacherService);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper);
     }
 
     @Test
@@ -181,6 +193,10 @@ class SessionServiceTest {
         );
 
         verifyNoInteractions(sessionMapper);
+
+        verifyNoInteractions(userRepository, teacherService);
+        verify(sessionRepository).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
     // ==================================================
@@ -222,6 +238,10 @@ class SessionServiceTest {
 
         verify(teacherService).findById(TEACHER_ID);
         verify(sessionMapper).toDto(session);
+
+        verifyNoInteractions(userRepository);
+        verify(sessionMapper).toEntity(sessionDto);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper, teacherService);
     }
 
     @Test
@@ -254,6 +274,11 @@ class SessionServiceTest {
         assertTrue(savedSession.getUsers().isEmpty());
 
         verifyNoInteractions(teacherService);
+
+        verifyNoInteractions(userRepository);
+        verify(sessionMapper).toEntity(sessionDto);
+        verify(sessionMapper).toDto(session);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper);
     }
 
     @Test
@@ -274,6 +299,11 @@ class SessionServiceTest {
         );
 
         verifyNoInteractions(sessionRepository);
+
+        verifyNoInteractions(userRepository);
+        verify(sessionMapper).toEntity(sessionDto);
+        verify(teacherService).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionMapper, teacherService);
     }
 
     // ==================================================
@@ -349,6 +379,13 @@ class SessionServiceTest {
 
         assertEquals(1, savedSession.getUsers().size());
         assertSame(user, savedSession.getUsers().get(0));
+
+        verifyNoInteractions(userRepository);
+        verify(sessionMapper).toEntity(sessionDto);
+        verify(teacherService).findById(5L);
+        verify(sessionRepository).findById(SESSION_ID);
+        verify(sessionMapper).toDto(session);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper, teacherService);
     }
 
     @Test
@@ -371,6 +408,12 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .save(any(Session.class));
+
+        verifyNoInteractions(userRepository);
+        verify(sessionMapper).toEntity(sessionDto);
+        verify(teacherService).findById(TEACHER_ID);
+        verify(sessionRepository).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionRepository, sessionMapper, teacherService);
     }
 
     @Test
@@ -391,6 +434,11 @@ class SessionServiceTest {
         );
 
         verifyNoInteractions(sessionRepository);
+
+        verifyNoInteractions(userRepository);
+        verify(sessionMapper).toEntity(sessionDto);
+        verify(teacherService).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionMapper, teacherService);
     }
 
     // ==================================================
@@ -409,6 +457,9 @@ class SessionServiceTest {
         // Assert
         verify(sessionRepository).findById(SESSION_ID);
         verify(sessionRepository).delete(session);
+
+        verifyNoInteractions(userRepository, sessionMapper, teacherService);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
     @Test
@@ -425,6 +476,10 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .delete(any(Session.class));
+
+        verifyNoInteractions(userRepository, sessionMapper, teacherService);
+        verify(sessionRepository).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
     // ==================================================
@@ -453,6 +508,11 @@ class SessionServiceTest {
         assertTrue(session.getUsers().contains(otherUser));
 
         verify(sessionRepository).save(session);
+
+        verifyNoInteractions(sessionMapper, teacherService);
+        verify(sessionRepository).findById(SESSION_ID);
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(sessionRepository, userRepository);
     }
 
     @Test
@@ -478,6 +538,11 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .save(any(Session.class));
+
+        verifyNoInteractions(sessionMapper, teacherService);
+        verify(sessionRepository).findById(SESSION_ID);
+        verify(userRepository).findById(USER_ID);
+        verifyNoMoreInteractions(sessionRepository, userRepository);
     }
 
     @Test
@@ -498,6 +563,10 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .save(any(Session.class));
+
+        verifyNoInteractions(sessionMapper, teacherService);
+        verify(sessionRepository).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
     @Test
@@ -521,32 +590,28 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .save(any(Session.class));
+
+        verifyNoInteractions(sessionMapper, teacherService);
+        verify(sessionRepository).findById(SESSION_ID);
+        verify(userRepository).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionRepository, userRepository);
     }
 
-    @Test
-    void shouldDenyParticipationForAnotherUser() {
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = 4L)
+    void shouldDenyParticipationForUnauthorizedUser(Long authenticatedUserId) {
         // Act & Assert
         assertThrows(
                 AccessDeniedException.class,
                 () -> sessionService.participate(
-                        SESSION_ID, USER_ID, OTHER_USER_ID
+                        SESSION_ID, USER_ID, authenticatedUserId
                 )
         );
 
         verifyNoInteractions(sessionRepository, userRepository);
-    }
 
-    @Test
-    void shouldDenyParticipationWhenAuthenticatedUserIdIsNull() {
-        // Act & Assert
-        assertThrows(
-                AccessDeniedException.class,
-                () -> sessionService.participate(
-                        SESSION_ID, USER_ID, null
-                )
-        );
-
-        verifyNoInteractions(sessionRepository, userRepository);
+        verifyNoInteractions(sessionMapper, teacherService);
     }
 
     // ==================================================
@@ -573,6 +638,10 @@ class SessionServiceTest {
         assertTrue(session.getUsers().contains(otherUser));
 
         verify(sessionRepository).save(session);
+
+        verifyNoInteractions(userRepository, sessionMapper, teacherService);
+        verify(sessionRepository).findById(SESSION_ID);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
     @Test
@@ -596,6 +665,10 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .save(any(Session.class));
+
+        verifyNoInteractions(userRepository, sessionMapper, teacherService);
+        verify(sessionRepository).findById(SESSION_ID);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
     @Test
@@ -614,31 +687,26 @@ class SessionServiceTest {
 
         verify(sessionRepository, never())
                 .save(any(Session.class));
+
+        verifyNoInteractions(userRepository, sessionMapper, teacherService);
+        verify(sessionRepository).findById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionRepository);
     }
 
-    @Test
-    void shouldDenyCancellationForAnotherUser() {
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = 4L)
+    void shouldDenyCancellationForUnauthorizedUser(Long authenticatedUserId) {
         // Act & Assert
         assertThrows(
                 AccessDeniedException.class,
                 () -> sessionService.noLongerParticipate(
-                        SESSION_ID, USER_ID, OTHER_USER_ID
+                        SESSION_ID, USER_ID, authenticatedUserId
                 )
         );
 
         verifyNoInteractions(sessionRepository, userRepository);
-    }
 
-    @Test
-    void shouldDenyCancellationWhenAuthenticatedUserIdIsNull() {
-        // Act & Assert
-        assertThrows(
-                AccessDeniedException.class,
-                () -> sessionService.noLongerParticipate(
-                        SESSION_ID, USER_ID, null
-                )
-        );
-
-        verifyNoInteractions(sessionRepository, userRepository);
+        verifyNoInteractions(sessionMapper, teacherService);
     }
 }
