@@ -9,6 +9,9 @@ import com.openclassrooms.starterjwt.services.SessionService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -104,6 +107,7 @@ class SessionControllerTest {
                 .andExpect(jsonPath("$[0].users[0]").value(USER_ID));
 
         verify(sessionService).findAll();
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -119,6 +123,7 @@ class SessionControllerTest {
                 .andExpect(jsonPath("$.length()").value(0));
 
         verify(sessionService).findAll();
+        verifyNoMoreInteractions(sessionService);
     }
 
     // =========================================================
@@ -144,6 +149,7 @@ class SessionControllerTest {
                 .andExpect(jsonPath("$.users[0]").value(USER_ID));
 
         verify(sessionService).getById(SESSION_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -160,6 +166,7 @@ class SessionControllerTest {
                 .andExpect(content().string(""));
 
         verify(sessionService).getById(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -193,6 +200,7 @@ class SessionControllerTest {
                 .andExpect(jsonPath("$.teacher_id").value(TEACHER_ID));
 
         verify(sessionService).create(eq(sessionDto));
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -210,6 +218,7 @@ class SessionControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(sessionService).create(eq(sessionDto));
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -245,29 +254,14 @@ class SessionControllerTest {
         assertInvalidCreateRequest();
     }
 
-    @Test
-    void shouldRejectNullTeacherId() throws Exception {
-
-        sessionDto.setTeacher_id(null);
-
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = {0L, -1L})
+    void shouldRejectInvalidTeacherId(Long teacherId) throws Exception {
+        sessionDto.setTeacher_id(teacherId);
         assertInvalidCreateRequest();
     }
 
-    @Test
-    void shouldRejectZeroTeacherId() throws Exception {
-
-        sessionDto.setTeacher_id(0L);
-
-        assertInvalidCreateRequest();
-    }
-
-    @Test
-    void shouldRejectNegativeTeacherId() throws Exception {
-
-        sessionDto.setTeacher_id(-1L);
-
-        assertInvalidCreateRequest();
-    }
 
     @Test
     void shouldRejectNullDescription() throws Exception {
@@ -344,6 +338,7 @@ class SessionControllerTest {
                 .andExpect(jsonPath("$.users[0]").value(USER_ID));
 
         verify(sessionService).update(SESSION_ID, sessionDto);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -363,6 +358,7 @@ class SessionControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(sessionService).update(UNKNOWN_ID, sessionDto);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -417,6 +413,7 @@ class SessionControllerTest {
                 .andExpect(content().string(""));
 
         verify(sessionService).delete(SESSION_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -433,6 +430,7 @@ class SessionControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(sessionService).delete(UNKNOWN_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -464,6 +462,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .participate(SESSION_ID, USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -486,6 +485,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .participate(SESSION_ID, USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -507,6 +507,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .participate(UNKNOWN_ID, USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -524,6 +525,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .participate(SESSION_ID, OTHER_USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -538,6 +540,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .participate(SESSION_ID, USER_ID, null);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -574,6 +577,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .noLongerParticipate(SESSION_ID, USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -595,6 +599,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .noLongerParticipate(SESSION_ID, USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -616,6 +621,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .noLongerParticipate(UNKNOWN_ID, USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -634,6 +640,7 @@ class SessionControllerTest {
         verify(sessionService)
                 .noLongerParticipate(
                         SESSION_ID, OTHER_USER_ID, USER_ID);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test
@@ -648,6 +655,7 @@ class SessionControllerTest {
 
         verify(sessionService)
                 .noLongerParticipate(SESSION_ID, USER_ID, null);
+        verifyNoMoreInteractions(sessionService);
     }
 
     @Test

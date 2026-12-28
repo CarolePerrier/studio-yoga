@@ -6,11 +6,14 @@ import com.openclassrooms.starterjwt.services.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -86,6 +89,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.admin").value(false));
 
         verify(userService).getById(USER_ID, EMAIL);
+        verifyNoMoreInteractions(userService);
     }
 
     @Test
@@ -100,6 +104,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.password").doesNotHaveJsonPath());
 
         verify(userService).getById(USER_ID, EMAIL);
+        verifyNoMoreInteractions(userService);
     }
 
     @Test
@@ -115,13 +120,13 @@ class UserControllerTest {
                 .andExpect(content().string(""));
 
         verify(userService).getById(999L, EMAIL);
+        verifyNoMoreInteractions(userService);
     }
 
-    @Test
-    void shouldReturnBadRequestWhenGetIdIsInvalid()
-            throws Exception {
-        // Act & Assert
-        mockMvc.perform(get(BASE_URL + "/abc"))
+    @ParameterizedTest
+    @ValueSource(strings = {"GET", "DELETE"})
+    void shouldReturnBadRequestWhenIdIsInvalid(String method) throws Exception {
+        mockMvc.perform(request(HttpMethod.valueOf(method), BASE_URL + "/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(""));
 
@@ -140,6 +145,7 @@ class UserControllerTest {
                 .andExpect(content().string(""));
 
         verify(userService).delete(USER_ID, EMAIL);
+        verifyNoMoreInteractions(userService);
     }
 
     @Test
@@ -156,18 +162,9 @@ class UserControllerTest {
                 .andExpect(content().string(""));
 
         verify(userService).delete(999L, EMAIL);
+        verifyNoMoreInteractions(userService);
     }
 
-    @Test
-    void shouldReturnBadRequestWhenDeleteIdIsInvalid()
-            throws Exception {
-        // Act & Assert
-        mockMvc.perform(delete(BASE_URL + "/abc"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(""));
-
-        verifyNoInteractions(userService);
-    }
 
     // ==================================================
     // AUTHENTICATED PRINCIPAL
@@ -188,6 +185,7 @@ class UserControllerTest {
                 .andExpect(status().isOk());
 
         verify(userService).getById(USER_ID, anotherEmail);
+        verifyNoMoreInteractions(userService);
     }
 
     @Test
@@ -202,6 +200,7 @@ class UserControllerTest {
                 .andExpect(status().isOk());
 
         verify(userService).delete(USER_ID, anotherEmail);
+        verifyNoMoreInteractions(userService);
     }
 
     @Test
@@ -218,6 +217,7 @@ class UserControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(userService).getById(USER_ID, null);
+        verifyNoMoreInteractions(userService);
     }
 
     @Test
@@ -235,6 +235,7 @@ class UserControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(userService).delete(USER_ID, null);
+        verifyNoMoreInteractions(userService);
     }
 
     // ==================================================

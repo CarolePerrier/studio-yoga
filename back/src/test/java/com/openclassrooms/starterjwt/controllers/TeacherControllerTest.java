@@ -5,6 +5,8 @@ import com.openclassrooms.starterjwt.exception.NotFoundException;
 import com.openclassrooms.starterjwt.services.TeacherService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -76,6 +78,7 @@ class TeacherControllerTest {
                 .andExpect(jsonPath("$[1].lastName").value("Dupont"));
 
         verify(teacherService).findAll();
+        verifyNoMoreInteractions(teacherService);
     }
 
     @Test
@@ -92,6 +95,7 @@ class TeacherControllerTest {
                 .andExpect(content().json("[]"));
 
         verify(teacherService).findAll();
+        verifyNoMoreInteractions(teacherService);
     }
 
     // ==================================================
@@ -114,6 +118,7 @@ class TeacherControllerTest {
                 .andExpect(jsonPath("$.lastName").value("Martin"));
 
         verify(teacherService).getById(1L);
+        verifyNoMoreInteractions(teacherService);
     }
 
     @Test
@@ -129,34 +134,23 @@ class TeacherControllerTest {
                 .andExpect(content().string(""));
 
         verify(teacherService).getById(999L);
+        verifyNoMoreInteractions(teacherService);
     }
 
     // ==================================================
     // INVALID PATH VARIABLES
     // ==================================================
 
-    @Test
-    void shouldReturnBadRequestWhenIdIsNotNumeric()
-            throws Exception {
-        // Act & Assert
-        mockMvc.perform(get(BASE_URL + "/abc"))
+    @ParameterizedTest
+    @ValueSource(strings = {"abc", "9223372036854775808"})
+    void shouldReturnBadRequestWhenIdIsInvalid(String id) throws Exception {
+        mockMvc.perform(get(BASE_URL + "/{id}", id))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(""));
 
         verifyNoInteractions(teacherService);
     }
 
-    @Test
-    void shouldReturnBadRequestWhenIdExceedsLongRange()
-            throws Exception {
-        // Act & Assert
-        mockMvc.perform(
-                        get(BASE_URL + "/9223372036854775808"))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().string(""));
-
-        verifyNoInteractions(teacherService);
-    }
 
     // ==================================================
     // UNSUPPORTED HTTP METHODS

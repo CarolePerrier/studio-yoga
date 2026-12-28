@@ -9,6 +9,10 @@ import com.openclassrooms.starterjwt.payload.response.MessageResponse;
 import com.openclassrooms.starterjwt.services.AuthService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -104,6 +108,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.admin").value(false));
 
         verify(authService).authenticateUser(loginRequest);
+        verifyNoMoreInteractions(authService);
     }
 
     @Test
@@ -123,39 +128,30 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.admin").value(true));
 
         verify(authService).authenticateUser(loginRequest);
+        verifyNoMoreInteractions(authService);
     }
 
     // ==================================================
     // LOGIN - VALIDATION
     // ==================================================
 
-    @Test
-    void shouldRejectLoginWithoutEmail() throws Exception {
-        loginRequest.setEmail(null);
-
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void shouldRejectLoginWithInvalidEmail(String value) throws Exception {
+        loginRequest.setEmail(value);
         assertInvalidLoginRequest();
     }
 
-    @Test
-    void shouldRejectLoginWithBlankEmail() throws Exception {
-        loginRequest.setEmail("   ");
 
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"   "})
+    void shouldRejectLoginWithInvalidPassword(String value) throws Exception {
+        loginRequest.setPassword(value);
         assertInvalidLoginRequest();
     }
 
-    @Test
-    void shouldRejectLoginWithoutPassword() throws Exception {
-        loginRequest.setPassword(null);
-
-        assertInvalidLoginRequest();
-    }
-
-    @Test
-    void shouldRejectLoginWithBlankPassword() throws Exception {
-        loginRequest.setPassword("   ");
-
-        assertInvalidLoginRequest();
-    }
 
     @Test
     void shouldRejectMalformedLoginJson() throws Exception {
@@ -201,6 +197,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.message").value(SUCCESS_MESSAGE));
 
         verify(authService).registerUser(signupRequest);
+        verifyNoMoreInteractions(authService);
     }
 
     // ==================================================
@@ -225,6 +222,7 @@ class AuthControllerTest {
                         .value(DUPLICATE_EMAIL_MESSAGE));
 
         verify(authService).registerUser(signupRequest);
+        verifyNoMoreInteractions(authService);
     }
 
     // ==================================================
@@ -255,94 +253,40 @@ class AuthControllerTest {
     // REGISTER - FIRST NAME VALIDATION
     // ==================================================
 
-    @Test
-    void shouldRejectRegistrationWithoutFirstName()
-            throws Exception {
-
-        signupRequest.setFirstName(null);
-
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"AB", "AAAAAAAAAAAAAAAAAAAAA"})
+    void shouldRejectRegistrationWithInvalidFirstName(String value) throws Exception {
+        signupRequest.setFirstName(value);
         assertInvalidSignupRequest();
     }
 
-    @Test
-    void shouldRejectRegistrationWithTooShortFirstName()
-            throws Exception {
-
-        signupRequest.setFirstName("AB");
-
-        assertInvalidSignupRequest();
-    }
-
-    @Test
-    void shouldRejectRegistrationWithTooLongFirstName()
-            throws Exception {
-
-        signupRequest.setFirstName("A".repeat(21));
-
-        assertInvalidSignupRequest();
-    }
 
     // ==================================================
     // REGISTER - LAST NAME VALIDATION
     // ==================================================
 
-    @Test
-    void shouldRejectRegistrationWithoutLastName()
-            throws Exception {
-
-        signupRequest.setLastName(null);
-
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"AB", "AAAAAAAAAAAAAAAAAAAAA"})
+    void shouldRejectRegistrationWithInvalidLastName(String value) throws Exception {
+        signupRequest.setLastName(value);
         assertInvalidSignupRequest();
     }
 
-    @Test
-    void shouldRejectRegistrationWithTooShortLastName()
-            throws Exception {
-
-        signupRequest.setLastName("AB");
-
-        assertInvalidSignupRequest();
-    }
-
-    @Test
-    void shouldRejectRegistrationWithTooLongLastName()
-            throws Exception {
-
-        signupRequest.setLastName("A".repeat(21));
-
-        assertInvalidSignupRequest();
-    }
 
     // ==================================================
     // REGISTER - PASSWORD VALIDATION
     // ==================================================
 
-    @Test
-    void shouldRejectRegistrationWithoutPassword()
-            throws Exception {
-
-        signupRequest.setPassword(null);
-
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"12345", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
+    void shouldRejectRegistrationWithInvalidPassword(String value) throws Exception {
+        signupRequest.setPassword(value);
         assertInvalidSignupRequest();
     }
 
-    @Test
-    void shouldRejectRegistrationWithTooShortPassword()
-            throws Exception {
-
-        signupRequest.setPassword("12345");
-
-        assertInvalidSignupRequest();
-    }
-
-    @Test
-    void shouldRejectRegistrationWithTooLongPassword()
-            throws Exception {
-
-        signupRequest.setPassword("a".repeat(41));
-
-        assertInvalidSignupRequest();
-    }
 
     // ==================================================
     // REGISTER - INVALID REQUEST BODY
